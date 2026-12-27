@@ -25,6 +25,7 @@ jobs:
           node-version: '22'
       - run: npm test
       - run: node --check site/app.js
+      - run: if [ -f site/register.js ]; then node --check site/register.js; fi
       - name: Fetch open Physlib PRs
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -55,8 +56,13 @@ jobs:
           rm -rf "$LAKE_CACHE_DIR/revisions/Physlib"
           lake cache get --scope="$scope/alpha" || echo "Alpha cache unavailable"
           unset LAKE_CONFIG
-          lake build -KCI PhyslibAlpha
+          lake build -KCI Physlib PhyslibAlpha
       - name: Extract and validate declaration register
         env:
           PHYSLIB_DIR: .source/physlib
         run: node scripts/build-register.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alpha-register-validation
+          path: site/data/register.json
+          retention-days: 3
