@@ -34,3 +34,23 @@ summary{cursor:pointer;font-weight:600}
 #branch .unit{border:1px solid #d4dfed;border-radius:6px;margin:5px 0;padding:9px;text-align:center;width:100%;white-space:normal}
 #branch span{font-size:24px}
 @media(max-width:650px){#branch{grid-template-columns:minmax(0,1fr);gap:0}#branch span{transform:rotate(90deg);justify-self:center}}
+.atlas{margin-bottom:18px}
+.atlas button,.spread button{border:1px solid var(--line);border-radius:7px;background:white;color:var(--blue);padding:5px 12px}
+.atlas button:hover,.spread button:hover{background:var(--tint)}
+#scene{background:radial-gradient(#dbe5f0 .8px,transparent 1px) 0 0/15px 15px,#f8fbff;overflow:auto;max-height:650px}
+#scene svg{display:block;margin:auto}
+#scene [role=button]{cursor:pointer}
+#scene [role=button]:hover rect,#scene [role=button]:focus rect{stroke:#2764b0;stroke-width:2px}
+#scene [data-area]:hover rect{fill:#d9ebff;fill-opacity:.75}
+#legend,#focus-card:not(:empty){padding:12px 22px;margin:0;color:var(--muted);overflow-wrap:anywhere}
+#atlas-title{scroll-margin-top:20px}
+#insights,#distribution{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0 22px}
+#insights .unit{padding:8px 0}
+#insights p{font-size:13px}
+.spread{margin:16px 22px;border-block:1px solid var(--line);padding:12px 0}
+.spread summary{cursor:pointer;color:var(--blue)}
+#distribution{padding:0;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+#distribution span{height:6px;display:flex;background:#799ed4;border-radius:4px;overflow:hidden;margin:6px 0}
+#distribution i{background:#109768}
+#distribution i+i{margin-left:auto;background:#d89b43}
+@media(max-width:800px){#insights{grid-template-columns:1fr}.atlas .panel-head{flex-wrap:wrap;gap:8px}}

@@ -1,3 +1,4 @@
+import {draw,label} from './atlas.js';
 import {closure,route} from './routes.js';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -60,7 +61,12 @@ function renderWaves(){
     d.ontoggle=fill;d.open=k===0;fill();$('waves').append(d);
   });
 }
+function paint(){
+ draw(plan,units,selected,!target&&!fields.some(k=>$(k).value),esc,pick);
+ if($('trace'))$('trace').onclick=()=>selectTarget(units[selected].files[0]);
+}
 function inspect(){
+  paint();
   const u=rows.get(selected);
   document.querySelectorAll('[data-unit]').forEach(el=>el.classList.toggle('selected',Number(el.dataset.unit)===selected));
   const box=$('inspect');box.scrollTop=0;
@@ -89,7 +95,7 @@ async function start(){
  if(!/^[a-f0-9]{40}$/.test(rev)||!units.length)throw Error('Invalid graph');
  $('source').textContent='Physlib '+rev.slice(0,12)+' · '+data.streams+' workstreams · '+new Date(data.generatedAt).toUTCString()+' · six-hour refresh';
  for(const u of units)for(const s of [...u.files,...u.results])search.push([s,u.i,s.toLowerCase()]);
- for(const k of ['field','map'])for(const s of [...new Set(units.flatMap(u=>u[k+'s']))].sort())$(k).add(new Option(s.replace(/([a-z])([A-Z])/g,'$1 $2'),s));
+ for(const k of ['field','map'])for(const s of [...new Set(units.flatMap(u=>u[k+'s']))].sort())$(k).add(new Option(label(s),s));
  const sizes=new Map();
  for(const u of units)sizes.set(u.stream,(sizes.get(u.stream)||0)+1);
  for(const [i,n] of [...sizes].sort((a,b)=>b[1]-a[1]))$('stream').add(new Option('Stream '+i+' · '+n+' units',i));
@@ -102,6 +108,34 @@ async function start(){
  $('scope').onsubmit=e=>{e.preventDefault();$('suggestions').querySelector('button')?.click()};
  $('scope').onreset=()=>setTimeout(()=>selectTarget(null),0);
  for(const k of fields)$(k).onchange=()=>{target=null;selected=undefined;$('query').value='';$('suggestions').replaceChildren();history.replaceState(null,'',location.pathname);refresh()};
+ const scene=$('scene');
+ $('back').onclick=()=>selectTarget(null);
+ for(const id of ['minus','plus','fit'])$(id).onclick=()=>{
+   const svg=scene.querySelector('svg');if(!svg)return;
+   const old=Number(scene.dataset.scale||1);
+   const scale=id==='fit'?Math.min(1,scene.clientWidth/svg.viewBox.baseVal.width,640/svg.viewBox.baseVal.height):Math.min(3,Math.max(.05,old*(id==='plus'?1.25:.8)));
+   scene.dataset.scale=scale;scene.dataset.zoom="1";
+   const x=scene.scrollLeft+scene.clientWidth/2,y=scene.scrollTop+scene.clientHeight/2;
+   svg.setAttribute('width',svg.viewBox.baseVal.width*scale);
+   svg.setAttribute('height',svg.viewBox.baseVal.height*scale);
+   scene.scrollTo(x*scale/old-scene.clientWidth/2,y*scale/old-scene.clientHeight/2);
+ };
+ function activate(e){
+   const item=e.target.closest('[data-area],[data-node]');if(!item)return;
+   if(item.dataset.area){
+     $('map').value=$('stream').value='';
+     $('field').value=item.dataset.area;$('field').onchange();
+     $('atlas-title').scrollIntoView({block:'start'});
+   }else{selected=Number(item.dataset.node);inspect()}
+ }
+ scene.onclick=activate;
+ $('distribution').onclick=activate;
+ scene.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();activate(e)}};
+ scene.onmouseover=e=>{
+   const f=e.target.closest('[data-area]')?.dataset.area;
+   for(const path of scene.querySelectorAll('[data-edge]'))path.style.opacity=!f||path.dataset.edge.split('|').includes(f)?1:.08;
+ };
+ scene.onmouseleave=()=>scene.querySelectorAll('[data-edge]').forEach(p=>p.style.opacity=1);
  $('rank').onchange=renderWaves;
  document.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;
