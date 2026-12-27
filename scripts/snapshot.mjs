@@ -39,7 +39,7 @@ export function scanSource(text) {
     cleaned+=text[i++];
   }
   const imports=[];
-  for(const match of cleaned.matchAll(/^\s*import\s+([^\n]+)/gm)){
+  for(const match of cleaned.matchAll(/^\s*(?:(?:public|private|meta)\s+)*import\s+([^\n]+)/gm)){
     // Ignore modifiers recognized by current scanner; multi-line import forms need elaboration.
     const raw=match[1].trim();
     for(const part of raw.split(/\s+/)){

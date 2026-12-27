@@ -3,3 +3,4 @@ node_modules/
 site/data/snapshot.json
 prs.json
 .DS_Store
+site/data/register.json
