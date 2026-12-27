@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f7f9">
+<title>Upstream roadmaps · Physlib Upstreaming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=STIX+Two+Text:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="register.css">
+<script type="module" src="roadmaps.js"></script>
+<link rel="stylesheet" href="roadmaps.css"></head>
+<body>
+<header class="top"><div class="wrap nav"><a class="brand" href="./">Phys<span>lib</span> <small>Upstreaming</small></a><nav aria-label="Dashboard"><a href="./">Staging register</a><a class="active" aria-current="page" href="roadmaps.html">Upstream roadmaps</a><a href="analytics.html">Module analytics</a><a href="https://physlib.io/">Physlib ↗</a><a href="https://github.com/Sudo-RR/Physlib-Upstreaming-Dashboard">GitHub ↗</a></nav></div></header>
+<main class="wrap">
+<section class="intro"><div class="breadcrumb">PhyslibAlpha → Physlib Core</div>
+<h1>Upstream roadmaps</h1>
+<p>Choose a declaration or field to see which files need to move first. Each wave groups files that can move in parallel.</p>
+<div id="source" class="source" role="status">Loading dependency graph…</div></section>
+<section class="panel">
+<form id="scope" class="filters">
+<label class="lookup">Find a declaration or file<input autocomplete="off" type="search" placeholder="Search by name or path" id="query" aria-controls="suggestions"></label>
+<label>Field<select id="field"><option value="">All fields</option></select></label>
+<label>API map<select id="map"><option value="">All maps</option></select></label>
+<label>Workstream<select id="stream"><option value="">All workstreams</option></select></label>
+<button class="button secondary" type="reset">Clear selection</button></form>
+<div id="suggestions"></div><div id="target"></div>
+<div id="summary" aria-live="polite"></div>
+<div id="path"></div><div id="branch"></div>
+</section>
+<div class="layout">
+<section class="panel"><div class="panel-head"><h2>Upstreaming order</h2>
+<select id="rank" aria-label="Rank wave by"><option value="unlocks">Immediate unlocks</option><option value="out">Direct dependants</option><option value="reach">All downstream files</option><option value="depth">Critical depth</option><option value="age">Oldest first</option></select></div>
+<div id="waves"></div></section>
+<aside class="panel" id="inspect" tabindex="-1"></aside>
+</div>
+<details class="notes"><summary>How ordering and conflicts are calculated</summary>
+<p>Each unit moves a whole file to the matching Core path. The graph combines Alpha imports and direct Lean type and body references, including generated helpers. Cycles move together. Selecting a result includes its entire file and all prerequisites, even outside the selected field. A smaller extraction or rewritten proof may need fewer files.</p>
+<p>Workstreams are weakly connected components. Each wave has distinct source and mapped Core paths. Open PRs and existing Core files need coordination. Shared import lists, API edits and changes after the snapshot can still conflict. Missing imports block recommendations. Review and Core CI remain necessary.</p>
+<p>Immediate unlocks count units in this plan that would have all prerequisites satisfied after the selected unit and simulated moves. Direct dependants, downstream reach and critical depth use the full graph. Age is the oldest known staging duration in a unit. The highlighted chain is one longest remaining route. Simulations stay in this tab.</p></details>
+</main></body></html>
