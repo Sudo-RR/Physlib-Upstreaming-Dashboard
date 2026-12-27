@@ -8,6 +8,7 @@ on:
     paths:
       - 'scripts/**'
       - 'site/**'
+      - 'config/**'
       - 'test/**'
       - 'package.json'
       - '.github/workflows/pages.yml'
@@ -21,6 +22,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -28,6 +30,7 @@ jobs:
           repository: leanprover-community/physlib
           path: .source/physlib
           ref: master
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -44,6 +47,30 @@ jobs:
         run: npm run build
       - name: Validate snapshot
         run: node scripts/validate.mjs site/data/snapshot.json
+      - name: Install Lean
+        working-directory: .source/physlib
+        run: |
+          set -o pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- --default-toolchain none -y
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+      - name: Restore read-only upstream caches and build Alpha
+        working-directory: .source/physlib
+        env:
+          LAKE_CACHE_DIR: .lake/cache
+        run: |
+          lake exe cache get
+          export LAKE_CONFIG="$PWD/lake-cache.toml"
+          scope="physlib-master/$(tr '/:' '--' < lean-toolchain | tr -d '[:space:]')"
+          lake cache get --scope="$scope/physlib" || echo "Core cache unavailable"
+          rm -rf "$LAKE_CACHE_DIR/revisions/Physlib"
+          lake cache get --scope="$scope/alpha" || echo "Alpha cache unavailable"
+          unset LAKE_CONFIG
+          lake build -KCI PhyslibAlpha
+      - name: Extract and validate declaration register
+        env:
+          PHYSLIB_DIR: .source/physlib
+        run: node scripts/build-register.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

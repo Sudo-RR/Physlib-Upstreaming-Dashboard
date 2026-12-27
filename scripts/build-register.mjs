@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {buildRegister} from './register.mjs';
+const sourceDir=path.resolve(process.env.PHYSLIB_DIR||'.source/physlib');
+const snapshot=JSON.parse(fs.readFileSync('site/data/snapshot.json','utf8'));
+const revision=execFileSync('git',['-C',sourceDir,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
+if(execFileSync('git',['-C',sourceDir,'rev-parse','--is-shallow-repository'],{encoding:'utf8'}).trim()!=='false')throw Error('Full Physlib Git history is required');
+const file=path.resolve('.source/alpha-native.jsonl');
+fs.mkdirSync(path.dirname(file),{recursive:true});
+execFileSync('lake',['env','lean','--run',path.resolve('scripts/extract-alpha.lean'),file],{cwd:sourceDir,stdio:'inherit'});
+const rows=fs.readFileSync(file,'utf8').trim().split('\n').map(line=>JSON.parse(line));
+const register=buildRegister({sourceDir,snapshot,native:{revision,rows},labels:JSON.parse(fs.readFileSync('config/api-maps.json','utf8'))});
+fs.writeFileSync('site/data/register.json',JSON.stringify(register));
+console.log('Validated register:',register.rows.length,'results;',register.constants,'Alpha constants; median',register.threshold);
