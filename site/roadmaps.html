@@ -16,8 +16,13 @@
 <main class="wrap">
 <section class="intro"><div class="breadcrumb">PhyslibAlpha → Physlib Core</div>
 <h1>Upstream roadmaps</h1>
-<p>Choose a declaration or field to see which files need to move first. Each wave groups files that can move in parallel.</p>
+
 <div id="source" class="source" role="status">Loading dependency graph…</div></section>
+<section class="panel atlas">
+<div class="panel-head"><h2 id="atlas-title">Physics fields</h2><div><button id="back" hidden>All fields</button> <button id="minus" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="plus" aria-label="Zoom in">+</button></div></div>
+<div id="scene" tabindex="0"></div>
+<div id="focus-card"></div><p id="legend"></p>
+</section>
 <section class="panel">
 <form id="scope" class="filters">
 <label class="lookup">Find a declaration or file<input autocomplete="off" type="search" placeholder="Search by name or path" id="query" aria-controls="suggestions"></label>
@@ -27,6 +32,8 @@
 <button class="button secondary" type="reset">Clear selection</button></form>
 <div id="suggestions"></div><div id="target"></div>
 <div id="summary" aria-live="polite"></div>
+<div id="insights"></div>
+<details class="spread"><summary>Breakdown by field</summary><p>Review includes PR overlaps, missing dependencies and other warnings. Clear means dependency-ready without those flags.</p><div id="distribution"></div></details>
 <div id="path"></div><div id="branch"></div>
 </section>
 <div class="layout">
