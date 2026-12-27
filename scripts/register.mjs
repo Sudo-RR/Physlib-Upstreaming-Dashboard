@@ -7,7 +7,7 @@ const prefix = 'PhyslibAlpha.';
 const sourcePath = m => m.replaceAll('.', '/') + '.lean';
 const unique = xs => [...new Map(xs.map(x => [x.id, x])).values()];
 const git = (dir,args) => execFileSync('git',['-C',dir,...args],{encoding:'utf8',maxBuffer:128*1024*1024});
-const header = /^(?:\s*(?:private|protected|noncomputable|unsafe|partial|local|scoped)\s+)*\s*(?:theorem|lemma|def|abbrev|opaque|axiom|structure|class|inductive|instance)\s+([^\s(:{]+)/u;
+const header = /^\s*(?:@\[[^\]\n]*\]\s*)*(?:\s*(?:public|private|protected|noncomputable|unsafe|partial|local|scoped)\s+)*\s*(?:theorem|lemma|def|abbrev|opaque|axiom|structure|class|inductive|instance)\s+([^\s(:{]+)/u;
 export function median(values) {
   const sorted=values.filter(x=>x>0).sort((a,b)=>a-b);
   if(!sorted.length)return 0;
@@ -18,8 +18,8 @@ export function classify(n,m){return n===0?'green':n<=m?'yellow':'red'}
 
 // Earliest observed addition of the declaration header in the current staging path.
 // Do not substitute last-modified/blame dates for creation dates.
-export function history(dir,file) {
-  const output=git(dir,['log','--full-history','--reverse','--format=%x1e%H%x1f%aI%x1f%aN%x1f%cI','--no-renames','-p','--',file]);
+function additions(dir,file,firstParent=false) {
+  const output=git(dir,['log',...(firstParent?['--first-parent','--diff-merges=first-parent']:['--full-history']),'--reverse','--format=%x1e%H%x1f%aI%x1f%aN%x1f%cI','--no-renames','-p','--',file]);
   const found=new Map();
   for(const record of output.split('\x1e').slice(1)){
     const [meta,...lines]=record.split('\n');
@@ -31,6 +31,14 @@ export function history(dir,file) {
     }
   }
   return found;
+}
+export function history(dir,file) {
+  const created=additions(dir,file), staged=additions(dir,file,true);
+  for(const [name,entry] of created){
+    const stage=staged.get(name);
+    created.set(name,{...entry,staged:stage?.staged??null,stagingCommit:stage?.commit??null});
+  }
+  return created;
 }
 // Only explicit, exact declaration + file references in an API map count.
 export function apiMapIndex(dir){
@@ -79,8 +87,9 @@ export function buildRegister({sourceDir,snapshot,native,labels,now=snapshot.gen
     // A recorded source range can also refer to generated constants; only list a matching explicit header.
     if(!name||!(c.id===name||c.id.endsWith('.'+name)))continue;
     if(!histories.has(m.path))histories.set(m.path,historyFor(sourceDir,m.path));
-    const provenance=histories.get(m.path).get(name)??null;
-    const age=provenance?Math.max(0,Math.floor((Date.parse(now)-Date.parse(provenance.staged))/86400000)):null;
+    const duplicate=lines.filter(l=>header.exec(l)?.[1]===name).length>1;
+    const provenance=duplicate?null:histories.get(m.path).get(name)??null;
+    const age=provenance?.staged?Math.max(0,Math.floor((Date.parse(now)-Date.parse(provenance.staged))/86400000)):null;
     const references=unique([...c.type,...c.value]).filter(x=>x.id!==c.id);
     const refs=references.map(x=>({...x,path:sourcePath(x.module),kind:[c.type.some(y=>y.id===x.id)?'type':null,c.value.some(y=>y.id===x.id)?'value':null].filter(Boolean)}));
     const inferred=maps.get(m.path+'\0'+c.id);
@@ -97,5 +106,6 @@ export function buildRegister({sourceDir,snapshot,native,labels,now=snapshot.gen
   const threshold=median(rows.map(r=>r.coupling));
   for(const r of rows)r.indicator=classify(r.coupling,threshold);
   assert(rows.length>0,'No explicit declarations matched source ranges');
+  for(const r of rows){assert(Number.isSafeInteger(r.coupling)&&r.coupling>=0);assert(r.age===null||Number.isSafeInteger(r.age));assert(r.indicator===classify(r.coupling,threshold));}
   return {schemaVersion:1,revision:native.revision,generatedAt:now,method:'Lean elaborated direct constant references',threshold,constants:constants.size,rows:rows.sort((a,b)=>a.id.localeCompare(b.id))};
 }
