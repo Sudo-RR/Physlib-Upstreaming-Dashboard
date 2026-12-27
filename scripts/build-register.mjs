@@ -13,3 +13,11 @@ const rows=fs.readFileSync(file,'utf8').trim().split('\n').map(line=>JSON.parse(
 const register=buildRegister({sourceDir,snapshot,native:{revision,rows},labels:JSON.parse(fs.readFileSync('config/api-maps.json','utf8'))});
 fs.writeFileSync('site/data/register.json',JSON.stringify(register));
 console.log('Validated register:',register.rows.length,'results;',register.constants,'Alpha constants; median',register.threshold);
+
+import {roadmap} from './roadmaps.mjs';
+const start=performance.now();
+const plan=roadmap(snapshot,register,rows);
+console.log('Roadmaps:',plan.units.length,'units,',plan.streams,'streams,',
+  plan.units.filter(u=>!u.blocked&&u.wave===1).length,'initial units,',
+  Math.round(performance.now()-start),'ms');
+fs.writeFileSync('site/data/roadmaps.json',JSON.stringify(plan));
