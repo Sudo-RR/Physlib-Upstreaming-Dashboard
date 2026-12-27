@@ -1,0 +1,36 @@
+name: Validate upstreaming dashboard
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/physlib
+          path: .source/physlib
+          ref: master
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: node --check site/app.js
+      - name: Fetch open Physlib PRs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/fetch-prs.mjs .source/prs.json
+      - name: Generate and validate snapshot
+        env:
+          PHYSLIB_DIR: .source/physlib
+          PRS_JSON: .source/prs.json
+        run: |
+          npm run build
+          node scripts/validate.mjs site/data/snapshot.json
