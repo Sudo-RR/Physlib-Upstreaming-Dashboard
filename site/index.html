@@ -1,91 +1,47 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="theme-color" content="#080e1a" />
-<meta name="description" content="Independent source-linked observatory for upstreaming from PhyslibAlpha into Physlib Core." />
-<title>Physlib Upstreaming · Observatory</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="./style.css" />
-<script type="module" src="./app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f7f9">
+<title>Alpha staging register · Physlib Upstreaming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=STIX+Two+Text:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="register.css">
+<script type="module" src="register.js"></script>
 </head>
 <body>
-<div class="shell">
-  <aside class="sidebar" aria-label="Primary navigation">
-    <a class="brand" href="#overview" aria-label="Physlib Upstreaming home">
-      <span class="brand-mark">Φ<span class="brand-mark-small">↑</span></span>
-      <span><strong>PHYSLIB</strong><small>UPSTREAMING LAB</small></span>
-    </a>
-    <div class="side-label">WORKSPACE</div>
-    <nav class="sidenav">
-      <a href="#overview" class="nav-link selected" data-nav="overview"><span class="nav-glyph">◫</span> Overview <span class="nav-shortcut">01</span></a>
-      <a href="#modules" class="nav-link" data-nav="modules"><span class="nav-glyph">▤</span> Module explorer <span class="nav-shortcut">02</span></a>
-      <a href="#dependencies" class="nav-link" data-nav="dependencies"><span class="nav-glyph">⌘</span> Dependencies <span class="nav-shortcut">03</span></a>
-      <a href="#pull-requests" class="nav-link" data-nav="pull-requests"><span class="nav-glyph">⑂</span> Pull requests <span class="nav-shortcut">04</span></a>
-    </nav>
-    <div class="side-label side-label-second">SOURCE SYSTEMS</div>
-    <div class="source-nav">
-      <a href="https://github.com/leanprover-community/physlib" target="_blank" rel="noopener noreferrer"><span class="source-circle teal"></span> Physlib Core + Alpha <span class="external">↗</span></a>
-      <a href="https://sudo-rr.github.io/Physlib-knowledge-graph/" target="_blank" rel="noopener noreferrer"><span class="source-circle lavender"></span> Physlib City <span class="external">↗</span></a>
-      <a href="https://github.com/leanprover-community/upstreaming-dashboard-action" target="_blank" rel="noopener noreferrer"><span class="source-circle amber"></span> Mathlib upstreaming <span class="external">↗</span></a>
-    </div>
-    <div class="side-spacer"></div>
-    <div class="side-bottom">
-      <div class="stat-dot"><span class="pulse"></span><span id="side-status">Awaiting data</span></div>
-      <div class="side-bottom-note">Independent, read-only contributor tooling. Not an official review system.</div>
-      <a class="side-repo" href="https://github.com/Sudo-RR/Physlib-Upstreaming-Dashboard" target="_blank" rel="noopener noreferrer">View repository <span>↗</span></a>
-    </div>
-  </aside>
-  <div class="main-column">
-    <header class="topbar">
-      <div class="breadcrumb">PHYSICS FORMALISATION <span>/</span> <strong>UPSTREAMING</strong></div>
-      <div class="top-right"><span class="edition">BETA · v0.1</span><span class="top-separator"></span><span id="freshness">Data loading…</span><button id="download" class="icon-button" title="Export current JSON" aria-label="Export snapshot JSON">↓</button></div>
-    </header>
-    <main>
-      <section class="hero" id="overview">
-        <div class="eyebrow"><span class="eyebrow-line"></span> THE FORMALISATION PIPELINE <span class="eyebrow-alt">ALPHA → CORE</span></div>
-        <h1>From exploration<br/><em>to the library.</em></h1>
-        <p class="hero-intro">An evidence-first view of what exists in PhyslibAlpha, what may be eligible for upstreaming, and where integration work remains.</p>
-        <div class="hero-meta"><span id="revision">SOURCE REVISION · —</span><span class="bullet-sep">·</span><span id="generated">LAST SNAPSHOT · —</span></div>
-        <div id="global-warning" class="notice hidden" role="status"></div>
-      </section>
-      <section class="metrics" aria-label="Key figures">
-        <div class="metric"><div class="metric-name">Alpha modules <span class="metric-icon">▣</span></div><strong id="metric-alpha">—</strong><div class="metric-foot"><span class="signal teal-signal"></span> Tracked in source</div></div>
-        <div class="metric"><div class="metric-name">Candidate to assess <span class="metric-icon">↗</span></div><strong id="metric-candidates">—</strong><div class="metric-foot"><span class="signal green-signal"></span> Heuristic only</div></div>
-        <div class="metric"><div class="metric-name">Import blockers <span class="metric-icon">⌁</span></div><strong id="metric-imports">—</strong><div class="metric-foot"><span class="signal amber-signal"></span> Alpha dependency</div></div>
-        <div class="metric"><div class="metric-name">Core path overlaps <span class="metric-icon">⊡</span></div><strong id="metric-overlap">—</strong><div class="metric-foot"><span class="signal purple-signal"></span> Compare source</div></div>
-      </section>
-      <div class="section-grid">
-        <section class="panel status-panel" aria-labelledby="status-title">
-          <div class="panel-header"><div><div class="panel-kicker">01 / STATE OF THE LIBRARY</div><h2 id="status-title">Alpha module distribution</h2></div><span class="panel-note">By automated flag</span></div>
-          <div class="stacked-bar" id="status-bar" aria-label="Module distribution"></div>
-          <div id="status-legend" class="legend-grid"></div>
-          <div class="panel-bottom-note">Categories are ordered by primary diagnostic. They are not maintainers' review decisions.</div>
-        </section>
-        <section class="panel pipeline-panel" aria-labelledby="pipeline-title">
-          <div class="panel-header"><div><div class="panel-kicker">02 / WORKFLOW</div><h2 id="pipeline-title">Upstreaming pathway</h2></div></div>
-          <div class="pathway"><div class="step"><span class="step-symbol alpha">A</span><span><strong>PhyslibAlpha</strong><small>Rapid development and exploration</small></span></div><div class="step-connector"></div><div class="step"><span class="step-symbol assess">?</span><span><strong>Candidate assessment</strong><small>Dependencies, proof gaps, overlap</small></span></div><div class="step-connector"></div><div class="step"><span class="step-symbol core">Φ</span><span><strong>Physlib Core</strong><small>Independent review and curation</small></span></div></div>
-          <div class="pathway-disclaimer">The middle stage is an advisory view, not a required route or automatic promotion.</div>
-        </section>
-      </div>
-      <section class="panel explore-panel" id="modules" aria-labelledby="modules-title">
-        <div class="panel-header explorer-header"><div><div class="panel-kicker">03 / MODULE REGISTRY</div><h2 id="modules-title">Explore upstreaming candidates</h2></div><div class="total-readout" id="matching-count">— modules</div></div>
-        <div class="controls"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search modules, imports, physics areas…" autocomplete="off" aria-label="Search modules" /></label><select id="filter-status" aria-label="Filter by status"><option value="all">All statuses</option><option value="candidate-to-assess">Candidate to assess</option><option value="local-dependencies">Alpha imports</option><option value="proof-incomplete">Proof placeholder</option><option value="overlap">Core path overlap</option></select><select id="filter-area" aria-label="Filter by area"><option value="all">All subjects</option></select><button id="clear-filters" class="reset-button">Reset</button></div>
-        <div class="table-wrap"><table><thead><tr><th>MODULE</th><th>SUBJECT</th><th>ASSESSMENT</th><th>IMPORTS</th><th>PRs</th><th></th></tr></thead><tbody id="module-rows"></tbody></table></div>
-        <div class="pagination"><span id="page-caption">—</span><div class="page-controls"><button id="prev-page" aria-label="Previous page">←</button><span id="page-current">1</span><button id="next-page" aria-label="Next page">→</button></div></div>
-      </section>
-      <div class="section-grid bottom-grid">
-        <section class="panel" id="dependencies" aria-labelledby="dependencies-title"><div class="panel-header"><div><div class="panel-kicker">04 / IMPORT GRAPH</div><h2 id="dependencies-title">Dependency pressure</h2></div><a href="https://sudo-rr.github.io/Physlib-knowledge-graph/" target="_blank" rel="noopener noreferrer" class="text-link">Open Physlib City ↗</a></div><div class="dependency-key">Alpha-to-Alpha imports are potential obstacles to independent promotion.</div><div id="dependency-list" class="dep-list"></div></section>
-        <section class="panel" id="pull-requests" aria-labelledby="prs-title"><div class="panel-header"><div><div class="panel-kicker">05 / GITHUB INTEGRATION</div><h2 id="prs-title">Open Physlib PRs</h2></div><span id="pr-count" class="subtle-pill">—</span></div><div id="pr-list" class="pr-list"></div><a href="https://github.com/leanprover-community/physlib/pulls" class="bottom-link" target="_blank" rel="noopener noreferrer">Browse all upstream pull requests <span>↗</span></a></section>
-      </div>
-      <section class="methodology"><span class="methodology-mark">ⓘ</span><div><strong>Reading the signals</strong><p>Flags come from source-level scans and GitHub changed-file paths. An apparently complete file may still fail Lean, contain axioms, or require substantial review. A matching path is not proof of duplicated mathematics. Import edges represent textual imports, not declaration dependencies. The full module registry includes all scanned Alpha files; a failed refresh never silently replaces the last published snapshot.</p></div></section>
-    </main>
-    <footer><span>PHYS<span class="accent">LIB</span> UPSTREAMING · INDEPENDENT OBSERVATORY</span><span>INSPIRED BY MATHLIB UPSTREAMING AND PHYSLIB CITY</span></footer>
-  </div>
+<header class="top"><div class="wrap nav"><a class="brand" href="./">Phys<span>lib</span> <small>Upstreaming</small></a><nav aria-label="Dashboard"><a class="active" href="./" aria-current="page">Staging register</a><a href="analytics.html">Module analytics</a><a href="https://physlib.io/">Physlib ↗</a><a href="https://github.com/Sudo-RR/Physlib-Upstreaming-Dashboard">GitHub ↗</a></nav></div></header>
+<main class="wrap">
+<section class="intro"><div class="breadcrumb">PhyslibAlpha <span>→</span> Physlib Core</div><h1>Alpha staging register</h1><p>Explore staged declarations, their provenance and dependency pressure before planning an upstream contribution.</p><div class="source" id="source" role="status">Loading the latest register…</div></section>
+<section class="metrics" aria-label="Register summary">
+<div class="metric"><span>Staged results</span><strong id="total">—</strong><small>Named declarations</small></div>
+<button class="metric metric-button" data-indicator="green"><span><i class="dot green"></i> Immediate candidates</span><strong id="green">—</strong><small>No Alpha references</small></button>
+<button class="metric metric-button" data-indicator="yellow"><span><i class="dot yellow"></i> Lower coupling</span><strong id="yellow">—</strong><small>At or below median</small></button>
+<button class="metric metric-button" data-indicator="red"><span><i class="dot red"></i> Higher coupling</span><strong id="red">—</strong><small>Above median</small></button>
+</section>
+<section class="panel" aria-labelledby="backlog-title">
+<div class="panel-head"><div><h2 id="backlog-title">Staging backlog</h2><p id="median-note">Merge indicators measure dependency coupling, not proof validity or review approval.</p></div><span id="count" aria-live="polite"></span></div>
+<div class="filters">
+<label class="wide">Search results<input id="search" type="search" placeholder="Declaration or Lean file"></label>
+<label>Field<select id="field"><option value="">All fields</option></select></label>
+<label>Author<select id="author"><option value="">All authors</option></select></label>
+<label>Merge indicator<select id="indicator"><option value="">All indicators</option><option value="green">Green — immediate</option><option value="yellow">Yellow — lower</option><option value="red">Red — higher</option></select></label>
+<label>API map<select id="api"><option value="">All mappings</option><option value="manual">Manual</option><option value="inferred">Inferred</option><option value="none">Unassigned</option></select></label>
+<label>Created from<input type="date" id="from"></label><label>Created to<input type="date" id="to"></label>
+<label>Min. days in staging<input type="number" id="min" min="0" placeholder="Any"></label><label>Max. days in staging<input type="number" id="max" min="0" placeholder="Any"></label>
+<label>Provenance<select id="provenance"><option value="">Any</option><option value="known">Known</option><option value="unknown">Unknown</option></select></label>
+<label>API map search<input type="search" id="map-search" placeholder="Map name or path"></label>
+<button id="reset" class="button secondary">Clear filters</button>
 </div>
-<dialog id="module-dialog" aria-labelledby="dialog-title"><div class="dialog-head"><span>MODULE INSPECTOR</span><button id="close-dialog" aria-label="Close inspector">×</button></div><div id="dialog-body"></div></dialog>
-</body>
-</html>
+<div class="table-scroll"><table><thead><tr id="headers">
+<th scope="col" data-key="id"><button>Result</button></th><th scope="col" data-key="field"><button>Field</button></th><th scope="col" data-key="created"><button>Date created</button></th><th scope="col" data-key="author"><button>Author</button></th><th scope="col" data-key="age"><button>Time in staging</button></th><th scope="col" data-key="coupling"><button>Safe to merge?</button></th><th scope="col" data-key="api"><button>API map</button></th></tr></thead>
+<tbody id="rows"><tr><td colspan="7" class="empty">Loading declaration data…</td></tr></tbody></table></div>
+<div class="pagination"><span id="page-caption"></span><label>Rows per page <select id="page-size"><option>25</option><option>50</option><option>100</option></select></label><div><button class="button secondary" id="previous" disabled>Previous</button> <span id="page-number">1</span> <button class="button secondary" id="next" disabled>Next</button></div></div>
+</section>
+<section class="notes"><h2>How to read the register</h2><div><p><b>Dependency signals.</b> Green means no direct Alpha coupling; yellow and red compare nonzero coupling against the median. References come from elaborated Lean types and values, including helper constants. None of these signals certify that a declaration can merge independently or has passed review.</p><p><b>Provenance.</b> Creation is the earliest observed matching declaration header in the current Alpha file's Git history, with author from that commit and staging duration from the first-parent branch history. Renames and duplicate names can limit certainty. Missing evidence stays unknown. The register refreshes every six hours.</p><p><b>API maps.</b> Explicit file-and-name references are inferred; a manually reviewed label takes precedence. Use the inspector to propose a persistent label in this dashboard repository.</p></div></section>
+</main>
+<footer class="wrap footer"><span>Independent Physlib contribution dashboard</span><a href="https://sudo-rr.github.io/Physlib-knowledge-graph/">Physlib City ↗</a><a href="analytics.html">Module analytics</a></footer>
+<dialog id="inspector" aria-labelledby="detail-title"><header class="drawer-head"><span>Declaration inspector</span><button id="close" class="button secondary" aria-label="Close inspector">Close ×</button></header><div id="detail"></div></dialog>
+</body></html>
