@@ -47,3 +47,37 @@ The source scanner is not Lean's parser or elaborator and cannot establish corre
 ## Attribution
 
 The scope and candidate classification follow patterns from [leanprover-community/upstreaming-dashboard-action](https://github.com/leanprover-community/upstreaming-dashboard-action), with local adaptation for Physlib. Source identity and revision-aware import semantics follow ideas documented in [Physlib City](https://github.com/Sudo-RR/Physlib-knowledge-graph). No third-party source files are vendored.
+
+## Alpha staging register
+
+The default page is a declaration register; the original module-level observatory
+is available at `analytics.html`. Each successful refresh contains a separately
+generated `site/data/register.json`, built from the **same** Physlib checkout as
+the module snapshot. The extractor imports the compiled Lean environment and
+records direct type/value constant references, with module ownership determined
+by Lean. It does not infer dependency edges from identifiers or imports. The
+register displays named, non-internal declarations whose recorded source ranges
+match their explicit declaration header; hidden/generated Alpha constants can
+still contribute to the dependency inspector and coupling count.
+
+The unique union of direct Alpha outgoing and incoming references (excluding the
+declaration itself) is the coupling score. Green is zero; yellow is positive
+and at or below the median of positive scores; red is above that median.
+These are structural signals, not a determination that Core CI or review will pass.
+Proof placeholders and path overlap are separate module-level warning signals.
+
+Git dates use the earliest observed matching added header in the current staging
+file's full history. Author date and commit author are shown as creation
+provenance; the first-parent commit date on the checked-out branch measures staging duration. A path move or duplicate
+header may limit accuracy, and absent evidence remains unknown.
+API map inference requires an explicit exact declaration name and matching file
+in a Physlib API map. Manual labels take precedence and are stored in
+`config/api-maps.json` as an object mapping exact declaration IDs to labels.
+From the inspector, propose a prefilled issue or edit the registry through
+GitHub. Maintainers merge registry changes via PR; the Pages workflow runs on
+registry modifications and every six hours. No upstream changes are required.
+
+To generate the declaration register locally, build PhyslibAlpha using the
+checkout's Lean toolchain and full Git history, generate the module snapshot
+as above, then run `PHYSLIB_DIR=/path/to/physlib node scripts/build-register.mjs`.
+A failed Lean extraction prevents a new deployment.
