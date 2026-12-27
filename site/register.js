@@ -39,6 +39,10 @@ function show(id){
  ((r.warnings.length||!r.valueAvailable)?'<div class="warning"><b>Separate review signals:</b> '+esc([...r.warnings,...(!r.valueAvailable?['No available declaration body']:[])].join(', '))+' (module flags may apply to other results in this file).</div>':'')+
  '<h3>Physlib Core dependencies · '+fmt(r.core.length)+'</h3>'+refList(r.core)+'<h3>Alpha dependencies · '+fmt(r.alpha.length)+'</h3>'+refList(r.alpha)+'<h3>Alpha dependants · '+fmt(r.dependants.length)+'</h3>'+refList(r.dependants)+
  '<h3>API map</h3><p>'+esc(r.apiMap?.label??'Unassigned')+(r.apiMap?' · '+esc(r.apiMap.source):'')+'</p><div class="label-form"><input id="label-input" aria-label="API map label" placeholder="API map path or title" value="'+esc(r.apiMap?.label??'')+'"><button class="button" id="propose">Propose label ↗</button></div><p class="small-note">Opens a prefilled GitHub issue in the dashboard repository. For immediate maintainer editing, <a href="'+repo+'/edit/main/config/api-maps.json" target="_blank" rel="noopener">edit the persistent label registry</a>. Approved edits appear after the next refresh. <button class="result" id="copy-label">Copy JSON entry</button><span role="status" id="copy-status"></span></p>';
+ const roadmap=document.createElement('a');
+ roadmap.className='button';roadmap.textContent='View upstream roadmap';
+ roadmap.href='roadmaps.html?target='+encodeURIComponent(r.id);
+ $('detail-title').after(roadmap,document.createElement('br'));
  $('propose').onclick=()=>{const label=$('label-input').value.trim();if(!label){$('label-input').focus();return}const title='API map label: '+r.id;const body='Declaration: `'+r.id+'`\n\nProposed API map: '+label+'\n\nSource: '+sourceLink(r)+'\n\nMaintainer: add the exact declaration and label to config/api-maps.json via PR.';window.open(repo+'/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body),'_blank','noopener')};
  $('copy-label').onclick=async()=>{const label=$('label-input').value.trim();if(!label){$('label-input').focus();return}try{await navigator.clipboard.writeText(JSON.stringify(r.id)+': '+JSON.stringify(label));$('copy-status').textContent=' Copied.'}catch{$('copy-status').textContent=' Clipboard unavailable; use the issue link.'}};
  if(!$('inspector').open)$('inspector').showModal();$('inspector').scrollTop=0;$('close').focus();
@@ -63,6 +67,8 @@ async function load(){
   $('median-note').textContent='Median nonzero coupling: '+data.threshold+'. Indicators measure unique direct Alpha links, not proof validity or review approval.';
   optionList('field',data.rows.map(r=>r.field),field);optionList('author',data.rows.map(r=>r.provenance?.author));
   apply();
+  const selected=new URLSearchParams(location.search).get('result');
+  if(selected)show(selected);
  }catch(e){$('source').textContent='Declaration register unavailable. No dependency claims are shown.';$('source').classList.add('source-error');$('rows').innerHTML='<tr><td colspan="7" class="empty">The declaration snapshot is not available. <a href="analytics.html">Open module analytics</a> or <a href="'+repo+'/actions">check refresh status</a>.</td></tr>';console.error(e)}
 }
 load();

@@ -81,3 +81,19 @@ To generate the declaration register locally, build PhyslibAlpha using the
 checkout's Lean toolchain and full Git history, generate the module snapshot
 as above, then run `PHYSLIB_DIR=/path/to/physlib node scripts/build-register.mjs`.
 A failed Lean extraction prevents a new deployment.
+
+## Upstream Roadmaps
+
+Open [Roadmaps](https://sudo-rr.github.io/Physlib-Upstreaming-Dashboard/roadmaps.html) or follow a declaration from the register. Search by fully qualified declaration or Alpha file path. Field and API filters select goals. The planner retains prerequisites across field boundaries. Simulated moves are local to the tab and disappear on reload.
+
+The six-hour register build emits data/roadmaps.json from the same Physlib revision. File imports and exported type and body references determine the edges. Iterative Kosaraju groups cycles, then Kahn scheduling assigns the earliest dependency wave. Weak components define separate workstreams. These graph passes take O(V + E) time and space. The browser sorts selected units by wave and computes downstream reach only on demand. Immediate unlocks count remaining selected units whose only pending prerequisite is the inspected unit.
+
+Whole-file planning can overestimate the work for an isolated theorem. Missing Alpha modules block the affected routes. Check PR links, shared imports, destination files and Core CI before moving code. Wave independence covers known dependencies and distinct default paths only.
+
+Run npm test for correctness. For a synthetic two-predecessor DAG, run the following separately from the Lean build.
+
+```sh
+for n in 100000 500000 1000000; do
+  node --max-old-space-size=4500 scripts/benchmark-roadmaps.mjs "$n"
+done
+```
