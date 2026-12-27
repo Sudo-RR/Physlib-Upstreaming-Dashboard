@@ -21,3 +21,7 @@ test('all columns sort, unknowns last regardless of direction',()=>{
  assert.deepEqual(ids({},'coupling',-1),['C','B','A']);
  assert.deepEqual(ids({},'api'),['A','B','C']);
 });
+test('creation dates sort and filter by UTC instant, not author timezone string',()=>{
+ const x=[row('X','Physics','A','2026-12-01T00:15:00+02:00',1,'green',0,null),row('Y','Physics','B','2026-11-30T23:00:00Z',1,'green',0,null)];
+ assert.deepEqual(selectRows(x,{from:'2026-11-30',to:'2026-11-30'},'created',1).map(r=>r.id),['X','Y']);
+});
