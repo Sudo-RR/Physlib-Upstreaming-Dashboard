@@ -66,7 +66,7 @@ jobs:
           rm -rf "$LAKE_CACHE_DIR/revisions/Physlib"
           lake cache get --scope="$scope/alpha" || echo "Alpha cache unavailable"
           unset LAKE_CONFIG
-          lake build -KCI PhyslibAlpha
+          lake build -KCI Physlib PhyslibAlpha
       - name: Extract and validate declaration register
         env:
           PHYSLIB_DIR: .source/physlib
