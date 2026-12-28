@@ -11,7 +11,7 @@ const github='https://github.com/leanprover-community/physlib';
 const name=u=>u.files[0].replace(/^PhyslibAlpha\//,'').replace(/\.lean$/,'')+(u.files.length>1?' +'+(u.files.length-1):'');
 const number=n=>n.toLocaleString('en-GB');
 let units,rev,search=[],plan,selected,target,rows;
-const done=new Set(), reach=new Map();
+const reach=new Map();
 const pick=(i,text,extra='')=>'<button type="button" class="unit '+(i===selected?'selected':'')+'" data-unit="'+i+'">'+esc(text)+'<small>'+esc(extra)+'</small></button>';
 const fields=['field','map','stream'];
 const nav=navigation('roadmap',()=>{
@@ -22,11 +22,9 @@ const nav=navigation('roadmap',()=>{
  if(wave>1)params.set('wave',wave);
  if(selected!==undefined&&selected!==list[0]?.i)params.set('file',units[selected].files[0]);
  if(overview)params.set('view','atlas');
- return {params,extra:{done:[...done].map(i=>units[i].files[0])}};
+ return {params,extra:{}};
 },(params,extra)=>{
  const files=new Map(units.flatMap(u=>u.files.map(f=>[f,u.i])));
- done.clear();
- for(const f of extra.done||[])if(files.has(f))done.add(files.get(f));
  target=params.get('target');
  for(const k of [...fields,'rank']){
    const el=$(k);el.value=params.get(k)||'';if(el.selectedIndex<0)el.selectedIndex=0;
@@ -51,15 +49,13 @@ function refresh(){
     (!$('field').value||u.fields.includes($('field').value))&&
     (!$('map').value||u.maps.includes($('map').value))&&
     (!$('stream').value||u.stream===Number($('stream').value))).map(u=>u.i);
-  plan=route(units,roots,done);
+  plan=route(units,roots,new Set());
   rows=new Map(plan.rows.map(u=>[u.i,u]));
   $('target').textContent=target?(found?'Target · '+target:'Target absent from this snapshot · '+target):'';
   const ready=plan.rows.filter(u=>u.ready);
   const overlap=plan.rows.filter(u=>u.prs.length);
-  $('summary').innerHTML=[[plan.rows.length,'remaining units'],[ready.length,'dependency-ready'],[plan.chain.length,'waves'],[overlap.length,'with open PRs'],[plan.included.size-roots.length,'additional prerequisites']].map(([n,s])=>'<span><b>'+number(n)+'</b>'+s+'</span>').join('')+
-    (done.size?'<button class="button secondary" id="undo">Reset simulation ('+done.size+')</button>':'');
-  if(done.size)$('undo').onclick=()=>{done.clear();refresh()};
-  impact=impacts(route(units,units.map(u=>u.i),done).rows);
+  $('summary').innerHTML=[[plan.rows.length,'remaining units'],[ready.length,'dependency-ready'],[plan.chain.length,'waves'],[overlap.length,'with open PRs'],[plan.included.size-roots.length,'additional prerequisites']].map(([n,s])=>'<span><b>'+number(n)+'</b>'+s+'</span>').join('');
+  impact=impacts(route(units,units.map(u=>u.i),new Set()).rows);
   const sizes=[];
   for(const u of plan.rows){
     u.unlocks=fileCount(impact.get(u.i));
@@ -118,7 +114,7 @@ function paint(){
      $('next').onclick=()=>choose(wave,list[offset+6].i);
    }
    if($('trace')){
-     $('details-link').onclick=()=>$('inspect').scrollIntoView();
+     $('details-link').href='planner.html?target='+encodeURIComponent(units[selected].files[0]);
      $('trace').onclick=()=>selectTarget(units[selected].files[0]);
      const by=document.createElement('div');by.textContent='Contributors · '+credit(rows.get(selected));$('focus-card').append(by);
    }
@@ -134,23 +130,6 @@ function inspect(){
   paint();
   const u=rows.get(selected);
   document.querySelectorAll('[data-unit]').forEach(el=>el.classList.toggle('selected',Number(el.dataset.unit)===selected));
-  const box=$('inspect');box.scrollTop=0;
-  if(!u){box.textContent='Select a file to inspect its prerequisites.';return}
-  const links=ids=>ids.map(i=>pick(i,name(units[i]),done.has(i)?'Simulated':rows.has(i)?'Wave '+rows.get(i).level:'Outside selection')).join('')||'<p>None</p>';
-  const alerts=[...u.warnings,...u.missing,u.blocked?'Unresolved prerequisite in this route':'',u.prs.length?'Check overlapping PRs before starting':''].filter(Boolean);
-  box.innerHTML='<div class="breadcrumb">Wave '+u.level+' · Workstream '+u.stream+'</div><h2>'+esc(name(u))+'</h2>'+
-    '<p>'+u.pending.length+' pending prerequisites · '+u.out.length+' direct dependants · '+u.depth+' downstream levels</p>'+
-    (alerts.length?'<div class="warning">'+esc(alerts.join(' · '))+'</div>':'')+
-    u.prs.map(n=>'<a href="'+github+'/pull/'+Number(n)+'">Open PR #'+Number(n)+' ↗</a>').join('')+
-    u.files.map((f,k)=>'<a href="'+github+'/blob/'+rev+'/'+f.split('/').map(encodeURIComponent).join('/')+'">'+esc(f)+' ↗</a><p>'+esc(u.credits?.[k]||'Uncredited')+'</p>').join('')+
-    '<button class="button secondary" id="graph-return">↑ Graph</button> <button class="button secondary" id="focus">Plan this file</button> '+
-    (u.ready?'<button class="button" id="simulate">Simulate upstreaming</button>':'')+
-    '<h3>Files unlocked ('+u.unlocks+')</h3>'+links(impact.get(u.i).map(v=>v.i))+'<h3>Prerequisites</h3>'+links(u.deps)+'<h3>Dependants</h3>'+links(u.out)+
-    '<h3>API maps</h3><p>'+esc(u.maps.join(', ')||'Unassigned')+'</p>'+
-    '<details><summary>Staged declarations ('+u.results.length+')</summary>'+u.results.map(id=>'<a class="result" href="./?result='+encodeURIComponent(id)+'">'+esc(id)+'</a>').join('')+'</details>';
-  $('graph-return').onclick=()=>$('atlas-title').scrollIntoView();
-  $('focus').onclick=()=>{selectTarget(u.files[0]);$('atlas-title').scrollIntoView()};
-  if(u.ready)$('simulate').onclick=()=>{done.add(u.i);refresh()};
 }
 async function start(){
  const response=await fetch('data/roadmaps.json',{cache:'no-cache'});
@@ -207,9 +186,9 @@ async function start(){
    if(b.dataset.target)selectTarget(b.dataset.target);
    if(b.dataset.unit!==undefined){
      const i=Number(b.dataset.unit);
-     if(!rows.has(i)){if(!done.has(i))selectTarget(units[i].files[0]);return}
+     if(!rows.has(i)){selectTarget(units[i].files[0]);return}
      const tile=b.closest('#tiles');choose(rows.get(i).level,i);if(tile){$('atlas-title').scrollIntoView();return}
-     if(innerWidth<=900)$('inspect').scrollIntoView();
+     $('atlas-title').scrollIntoView();
    }
  });
  nav.visit();

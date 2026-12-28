@@ -50,8 +50,7 @@ The scope and candidate classification follow patterns from [leanprover-communit
 
 ## Alpha staging register
 
-The default page is a declaration register; the original module-level observatory
-is available at `analytics.html`. Each successful refresh contains a separately
+The default page is a declaration register. Each successful refresh contains a separately
 generated `site/data/register.json`, built from the **same** Physlib checkout as
 the module snapshot. The extractor imports the compiled Lean environment and
 records direct type/value constant references, with module ownership determined
@@ -84,9 +83,9 @@ A failed Lean extraction prevents a new deployment.
 
 ## Upstream Roadmaps
 
-Open [Roadmaps](https://sudo-rr.github.io/Physlib-Upstreaming-Dashboard/roadmaps.html) or follow a declaration from the register. Search by fully qualified declaration or Alpha file path. Field and API filters select goals. The planner retains prerequisites across field boundaries. Simulated moves are local to the tab and disappear on reload.
+Open [Roadmaps](https://sudo-rr.github.io/Physlib-Upstreaming-Dashboard/roadmaps.html) or follow a declaration from the register. Search by fully qualified declaration or Alpha file path. Field and API filters select goals. The planner retains prerequisites across field boundaries. Open [Planner](https://sudo-rr.github.io/Physlib-Upstreaming-Dashboard/planner.html) to filter goals by field and impact, or focus on one target. The board keeps earlier prerequisites and ranks tasks within each wave. Assignment, progress and notes live in browser storage keyed by Alpha path. They are private to that browser profile and do not change dependency readiness. CSV export includes these local edits. Source paths map to proposed Core destinations, subject to review.
 
-The six-hour register build emits data/roadmaps.json from the same Physlib revision. File imports and exported type and body references determine the edges. Iterative Kosaraju groups cycles, then Kahn scheduling assigns the earliest dependency wave. Weak components define separate workstreams. These graph passes take O(V + E) time and space. The browser sorts selected units by wave and computes downstream reach only on demand. Immediate unlocks count remaining selected units whose only pending prerequisite is the inspected unit.
+The six-hour register build emits data/roadmaps.json from the same Physlib revision. File imports and exported type and body references determine the edges. Iterative Kosaraju groups cycles, then Kahn scheduling assigns the earliest dependency wave. Weak components define separate workstreams. These graph passes take O(V + E) time and space. The browser sorts selected units by wave and computes downstream reach only on demand. Unlocks count global files with a single last prerequisite after earlier waves.
 
 Whole-file planning can overestimate the work for an isolated theorem. Missing Alpha modules block the affected routes. Check PR links, shared imports, destination files and Core CI before moving code. Wave independence covers known dependencies and distinct default paths only.
 

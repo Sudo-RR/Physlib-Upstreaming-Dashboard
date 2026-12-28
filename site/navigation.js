@@ -1,6 +1,6 @@
 // Keep the URL shareable. Scroll positions and simulations belong to this tab.
 export function navigation(key,read,restore){
- const ids=['scene','strip','waves','inspect','inspector','.table-scroll'];
+ const ids=['board','task','scene','strip','waves','inspect','inspector','.table-scroll'];
  const element=id=>id.startsWith('.')?document.querySelector(id):document.getElementById(id);
  let restoring=false,started=false;
  history.scrollRestoration='manual';
@@ -16,7 +16,7 @@ export function navigation(key,read,restore){
  const base=new URL('.',location.href);
  const previous=document.referrer?new URL(document.referrer):null;
  if(!history.state&&previous&&previous.origin===base.origin&&
-    [base.pathname,base.pathname+'index.html',base.pathname+'roadmaps.html'].includes(previous.pathname)){
+    [base.pathname,base.pathname+'index.html',base.pathname+'planner.html',base.pathname+'roadmaps.html'].includes(previous.pathname)){
    history.replaceState({depth:1},'');
  }
  function update(){

@@ -12,7 +12,7 @@
 <script type="module" src="roadmaps.js"></script>
 <link rel="stylesheet" href="roadmaps.css"></head>
 <body>
-<header class="top"><div class="wrap nav"><a class="brand" href="./">Phys<span>lib</span> <small>Upstreaming</small></a><nav aria-label="Dashboard"><button id="return" hidden>← Back</button><a href="./">Register</a><a class="active" aria-current="page" href="roadmaps.html">Roadmaps</a></nav></div></header>
+<header class="top"><div class="wrap nav"><a class="brand" href="./">Phys<span>lib</span> <small>Upstreaming</small></a><nav aria-label="Dashboard"><button id="return" hidden>← Back</button><a href="./">Register</a><a class="active" aria-current="page" href="roadmaps.html">Roadmaps</a><a href="planner.html">Planner</a></nav></div></header>
 <main class="wrap">
 <section class="intro"><div class="breadcrumb">PhyslibAlpha → Physlib Core</div>
 <h1>Upstream roadmaps</h1>
@@ -37,10 +37,10 @@
 </section>
 <section class="panel heat"><div class="panel-head"><h2 id="heat-title">Unlocks by area</h2><small>One tile per move · darker means more files unlocked</small></div>
 <div id="tiles"></div><p>Counts assume earlier waves are complete. Files needing multiple moves in this wave are shared and excluded from individual totals. Counts include other areas.</p></section>
-<div class="layout">
+<div style="margin-top:18px">
 <section class="panel"><div class="panel-head"><h2 id="order">Upstreaming order</h2>
 <select id="rank" aria-label="Rank wave by"><option value="unlocks">Files unlocked</option><option value="out">Direct dependants</option><option value="reach">All downstream files</option><option value="depth">Critical depth</option><option value="age">Oldest first</option></select></div>
 <div id="waves"></div></section>
-<aside class="panel" id="inspect" tabindex="-1"></aside>
+
 </div>
 </main><footer class="wrap footer"><a href="https://physlib.io/">Physlib ↗</a><a href="https://github.com/Sudo-RR/Physlib-Upstreaming-Dashboard">GitHub ↗</a></footer></body></html>
