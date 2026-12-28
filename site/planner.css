@@ -34,3 +34,5 @@
 .intro{padding-block:24px}
 .hint{margin:12px 0}
 @media(max-width:600px){.filters{padding:14px}.filters label:first-child,.filters label:nth-child(4){grid-column:1/-1}.filters button{grid-column:1/-1}.bar{padding:10px 14px}}
+.lane:not(:last-child) h2 small{margin-left:auto}
+.lane:not(:last-child) h2::after{content:"";width:20px;height:20px;align-self:center;margin-left:14px;background:var(--blue);clip-path:polygon(0 46%,80% 46%,54% 22%,62% 15%,100% 50%,62% 85%,54% 78%,80% 54%,0 54%)}

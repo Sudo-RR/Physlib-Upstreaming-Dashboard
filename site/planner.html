@@ -25,7 +25,7 @@
 <button type="reset" class="button secondary">Clear filters</button></form>
 <div id="matches"></div><div id="target"></div>
 <div class="bar"><strong id="counts" aria-live="polite"></strong><select id="jump" aria-label="Jump to wave"></select><button id="export" class="button secondary">Export CSV</button></div></section>
-<p class="hint">Work left to right. Files in one wave are independent in the dependency graph. Check overlapping PRs, shared imports and destination files before merging.</p>
+<p class="hint"><strong>Within a wave, merge in any order.</strong> Move right as each task’s prerequisites land. Check overlapping PRs and shared files before merging.</p>
 <div id="board" tabindex="0" aria-label="Tasks by wave"></div>
 <p class="hint">Unlocks count files across all areas whose only remaining prerequisite is this task after earlier waves. Shared unlocks are excluded. Assignments, status and notes stay in this browser. The six-hour refresh updates dependencies.</p>
 <dialog id="task" aria-labelledby="title"><header class="drawer-head"><button id="previous" class="button secondary">← Previous task</button><button id="close" class="button secondary">Close ×</button></header><div id="content"></div></dialog>
