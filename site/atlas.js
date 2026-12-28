@@ -98,5 +98,5 @@ export function draw(plan,units,selected,overview,esc,pick){
  const scale=Number(panel.dataset.scale||1);
  panel.innerHTML=rows.length?'<svg viewBox="0 0 '+w+' '+h+'" width="'+w*scale+'" height="'+h*scale+'" fill="#16355b" aria-label="Upstream roadmap">'+body+'</svg>':'No remaining units in this selection.';
  const chosen=rows.find(u=>u.i===selected);
- el('focus-card').innerHTML=!overview&&chosen?'<b>'+esc(title(chosen))+'</b> · '+chosen.pending.length+' prerequisites · '+chosen.unlocks+' file'+(chosen.unlocks===1?'':'s')+' unlocked <button id="details-link">Inspect ↓</button> <button id="trace">Plan this file</button>':'';
+ el('focus-card').innerHTML=!overview&&chosen?'<b>'+esc(title(chosen))+'</b> · '+chosen.pending.length+' prerequisites · '+chosen.unlocks+' file'+(chosen.unlocks===1?'':'s')+' unlocked <button id="trace">Focus graph</button> <a class="button" id="details-link">Plan this file →</a>':'';
  }

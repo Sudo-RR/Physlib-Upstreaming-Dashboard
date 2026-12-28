@@ -5,3 +5,4 @@ prs.json
 .DS_Store
 site/data/register.json
 site/data/roadmaps.json
+site/data/planner.json

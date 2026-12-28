@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f7f9">
+<title>Planner · Physlib Upstreaming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=STIX+Two+Text:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="register.css">
+<script type="module" src="planner.js"></script>
+<link rel="stylesheet" href="planner.css"></head>
+<body>
+<header class="top"><div class="wrap nav"><a class="brand" href="./">Phys<span>lib</span> <small>Upstreaming</small></a><nav aria-label="Dashboard"><button id="return" hidden>← Back</button><a href="./">Register</a><a href="roadmaps.html">Roadmaps</a><a class="active" aria-current="page" href="planner.html">Planner</a></nav></div></header>
+<main class="wrap">
+<section class="intro"><div class="breadcrumb">PhyslibAlpha → Physlib Core</div>
+<h1>Upstream planner</h1><div class="source" id="source">Loading tasks…</div></section>
+<section class="panel">
+<form class="filters" id="filters">
+<label>Field<select id="area"><option value="">All fields</option></select></label>
+<label>Minimum files unlocked<select id="min"><option value="0">Any impact</option><option value="1">1 or more</option><option value="2">2 or more</option><option value="3">3 or more</option></select></label>
+<label>Order within waves<select id="order"><option value="impact">Most unlocks</option><option value="reach">Most direct dependants</option><option value="small">Fewest declarations</option><option value="age">Oldest first</option></select></label>
+<label>File or declaration<input type="search" id="find" placeholder="Find a target…"></label>
+<button type="reset" class="button secondary">Clear filters</button></form>
+<div id="matches"></div><div id="target"></div>
+<div class="bar"><strong id="counts" aria-live="polite"></strong><select id="jump" aria-label="Jump to wave"></select><button id="export" class="button secondary">Export CSV</button></div></section>
+<p class="hint">Work left to right. Files in one wave are independent in the dependency graph. Check overlapping PRs, shared imports and destination files before merging.</p>
+<div id="board" tabindex="0" aria-label="Tasks by wave"></div>
+<p class="hint">Unlocks count files across all areas whose only remaining prerequisite is this task after earlier waves. Shared unlocks are excluded. Assignments, status and notes stay in this browser. The six-hour refresh updates dependencies.</p>
+<dialog id="task" aria-labelledby="title"><header class="drawer-head"><button id="previous" class="button secondary">← Previous task</button><button id="close" class="button secondary">Close ×</button></header><div id="content"></div></dialog>
+</main></body></html>

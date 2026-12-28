@@ -1,3 +1,4 @@
+import {planner} from "./planner.mjs";
 import {credits} from "./credits.mjs";
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,3 +29,4 @@ console.log('Roadmaps:',plan.units.length,'units,',plan.streams,'streams,',
   plan.units.filter(u=>!u.blocked&&u.wave===1).length,'initial units,',
   Math.round(performance.now()-start),'ms');
 fs.writeFileSync('site/data/roadmaps.json',JSON.stringify(plan));
+fs.writeFileSync('site/data/planner.json',JSON.stringify(planner(plan,register)));
