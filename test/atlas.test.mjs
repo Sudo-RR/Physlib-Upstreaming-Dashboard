@@ -12,3 +12,11 @@ test('parallel units align without overlapping',()=>{
  assert.equal(pos.get(1).x,pos.get(2).x);
  assert.ok(pos.get(2).y-pos.get(1).y>56);
 });
+import {creditLines} from '../site/atlas.js';
+test('multi-author credits remain complete and expand node spacing',()=>{
+ const names='Jinzheng Li, Nathaneal Sajan, Joseph Tooby-Smith';
+ assert.equal(creditLines(names).join(' '),names);
+ const {nodeHeight,pos}=layout(rows.map(u=>({...u,credits:[names]})));
+ assert.ok(nodeHeight>74);
+ assert.ok(pos.get(2).y-pos.get(1).y>nodeHeight);
+});

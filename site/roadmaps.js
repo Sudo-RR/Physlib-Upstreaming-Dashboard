@@ -1,3 +1,4 @@
+import {navigation} from './navigation.js';
 import {impacts,graphRows,fileCount} from './waves.js';
 let wave=1,list=[],impact,overview=false;
 const files=n=>n+(n===1?' file':' files');
@@ -13,11 +14,35 @@ let units,rev,search=[],plan,selected,target,rows;
 const done=new Set(), reach=new Map();
 const pick=(i,text,extra='')=>'<button type="button" class="unit '+(i===selected?'selected':'')+'" data-unit="'+i+'">'+esc(text)+'<small>'+esc(extra)+'</small></button>';
 const fields=['field','map','stream'];
+const nav=navigation('roadmap',()=>{
+ const params=new URLSearchParams();
+ if(target)params.set('target',target);
+ for(const k of fields)if($(k).value)params.set(k,$(k).value);
+ if($('rank').value!=='unlocks')params.set('rank',$('rank').value);
+ if(wave>1)params.set('wave',wave);
+ if(selected!==undefined&&selected!==list[0]?.i)params.set('file',units[selected].files[0]);
+ if(overview)params.set('view','atlas');
+ return {params,extra:{done:[...done].map(i=>units[i].files[0])}};
+},(params,extra)=>{
+ const files=new Map(units.flatMap(u=>u.files.map(f=>[f,u.i])));
+ done.clear();
+ for(const f of extra.done||[])if(files.has(f))done.add(files.get(f));
+ target=params.get('target');
+ for(const k of [...fields,'rank']){
+   const el=$(k);el.value=params.get(k)||'';if(el.selectedIndex<0)el.selectedIndex=0;
+ }
+ $('query').value=target||'';$('suggestions').replaceChildren();
+ selected=files.get(params.get('file'));
+ refresh();
+ const level=Number(params.get('wave'))||1;
+ if(rows.size&&plan.rows.some(u=>u.level===level)&&(!target||params.has('wave')||history.state?.key==='roadmap'))choose(level,selected);
+ if(params.get('view')==='atlas'){overview=true;paint()}
+});
 function selectTarget(value){
   target=value;
   fields.forEach(k=>$(k).value='');
   $('query').value=value||'';$('suggestions').replaceChildren();
-  history.replaceState(null,'',value?'?target='+encodeURIComponent(value):location.pathname);
+
   selected=undefined;refresh();
 }
 function refresh(){
@@ -74,7 +99,7 @@ function choose(level,id){
    const t=Math.log1p(u.unlocks)/Math.log1p(max);
    return '<button data-unit="'+u.i+'" style="background:hsl(215 68% '+(96-61*t)+'%);color:'+(t>.6?'white':'#102e54')+'" title="'+esc(name(u)+' · '+credit(u))+'" aria-label="'+esc(name(u)+' unlocks '+u.unlocks)+'">'+u.unlocks+'</button>';
  }).join('')+'</div></div>').join('');
- inspect();
+ inspect();nav.record();
 }
 function paint(){
  $('overview').textContent=overview?'Wave graph':'Physics atlas';
@@ -93,8 +118,9 @@ function paint(){
      $('next').onclick=()=>choose(wave,list[offset+6].i);
    }
    if($('trace')){
+     $('details-link').onclick=()=>$('inspect').scrollIntoView();
      $('trace').onclick=()=>selectTarget(units[selected].files[0]);
-     const by=document.createElement('div');by.textContent=credit(rows.get(selected));$('focus-card').append(by);
+     const by=document.createElement('div');by.textContent='Contributors · '+credit(rows.get(selected));$('focus-card').append(by);
    }
    const scene=$('scene'),node=scene.querySelector('[data-node="'+selected+'"]');
    if(node){
@@ -117,12 +143,13 @@ function inspect(){
     (alerts.length?'<div class="warning">'+esc(alerts.join(' · '))+'</div>':'')+
     u.prs.map(n=>'<a href="'+github+'/pull/'+Number(n)+'">Open PR #'+Number(n)+' ↗</a>').join('')+
     u.files.map((f,k)=>'<a href="'+github+'/blob/'+rev+'/'+f.split('/').map(encodeURIComponent).join('/')+'">'+esc(f)+' ↗</a><p>'+esc(u.credits?.[k]||'Uncredited')+'</p>').join('')+
-    '<button class="button secondary" id="focus">Plan this file</button> '+
+    '<button class="button secondary" id="graph-return">↑ Graph</button> <button class="button secondary" id="focus">Plan this file</button> '+
     (u.ready?'<button class="button" id="simulate">Simulate upstreaming</button>':'')+
     '<h3>Files unlocked ('+u.unlocks+')</h3>'+links(impact.get(u.i).map(v=>v.i))+'<h3>Prerequisites</h3>'+links(u.deps)+'<h3>Dependants</h3>'+links(u.out)+
     '<h3>API maps</h3><p>'+esc(u.maps.join(', ')||'Unassigned')+'</p>'+
     '<details><summary>Staged declarations ('+u.results.length+')</summary>'+u.results.map(id=>'<a class="result" href="./?result='+encodeURIComponent(id)+'">'+esc(id)+'</a>').join('')+'</details>';
-  $('focus').onclick=()=>selectTarget(u.files[0]);
+  $('graph-return').onclick=()=>$('atlas-title').scrollIntoView();
+  $('focus').onclick=()=>{selectTarget(u.files[0]);$('atlas-title').scrollIntoView()};
   if(u.ready)$('simulate').onclick=()=>{done.add(u.i);refresh()};
 }
 async function start(){
@@ -138,15 +165,15 @@ async function start(){
  for(const [i,n] of [...sizes].sort((a,b)=>b[1]-a[1]))$('stream').add(new Option('Stream '+i+' · '+n+' units',i));
  $('query').oninput=()=>{
    const q=$('query').value.trim().toLowerCase();
-   if(!q){selectTarget(null);return}
+   if(!q){$('suggestions').replaceChildren();if(target)selectTarget(null);return}
    const matches=search.filter(x=>x[2].includes(q)).sort((a,b)=>(b[2]===q)-(a[2]===q)).slice(0,15);
    $('suggestions').innerHTML=matches.map(([s])=>'<button type="button" class="unit" data-target="'+esc(s)+'">'+esc(s)+'</button>').join('')||'No matching declaration or file';
  };
  $('scope').onsubmit=e=>{e.preventDefault();$('suggestions').querySelector('button')?.click()};
  $('scope').onreset=()=>setTimeout(()=>selectTarget(null),0);
- for(const k of fields)$(k).onchange=()=>{target=null;selected=undefined;$('query').value='';$('suggestions').replaceChildren();history.replaceState(null,'',location.pathname);refresh()};
+ for(const k of fields)$(k).onchange=()=>{target=null;selected=undefined;$('query').value='';$('suggestions').replaceChildren();refresh()};
  const scene=$('scene');
- $('back').onclick=()=>selectTarget(null);
+
  for(const id of ['minus','plus','fit'])$(id).onclick=()=>{
    const svg=scene.querySelector('svg');if(!svg)return;
    const old=Number(scene.dataset.scale||1);
@@ -166,7 +193,7 @@ async function start(){
    }else{const i=Number(item.dataset.node);if(rows.has(i))choose(rows.get(i).level,i);else selectTarget(units[i].files[0])}
  }
  scene.onclick=activate;
- $('overview').onclick=()=>{overview=!overview;paint()};
+ $('overview').onclick=()=>{overview=!overview;paint();nav.record()};
  $('strip').onclick=e=>{const b=e.target.closest('button');if(b)choose(Number(b.dataset.wave))};
  scene.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();activate(e)}};
  scene.onmouseover=e=>{
@@ -185,6 +212,6 @@ async function start(){
      if(innerWidth<=900)$('inspect').scrollIntoView();
    }
  });
- selectTarget(new URLSearchParams(location.search).get('target'));
+ nav.visit();
 }
 start().catch(e=>{$('source').textContent='Roadmap unavailable. Check the latest dashboard build.';console.error(e)});
