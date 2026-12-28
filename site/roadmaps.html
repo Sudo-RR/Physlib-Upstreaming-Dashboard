@@ -18,11 +18,6 @@
 <h1>Upstream roadmaps</h1>
 
 <div id="source" class="source" role="status">Loading dependency graph…</div></section>
-<section class="panel atlas">
-<div class="panel-head"><h2 id="atlas-title">Physics fields</h2><div><button id="back" hidden>All fields</button> <button id="minus" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="plus" aria-label="Zoom in">+</button></div></div>
-<div id="scene" tabindex="0"></div>
-<div id="focus-card"></div><p id="legend"></p>
-</section>
 <section class="panel">
 <form id="scope" class="filters">
 <label class="lookup">Find a declaration or file<input autocomplete="off" type="search" placeholder="Search by name or path" id="query" aria-controls="suggestions"></label>
@@ -32,18 +27,20 @@
 <button class="button secondary" type="reset">Clear selection</button></form>
 <div id="suggestions"></div><div id="target"></div>
 <div id="summary" aria-live="polite"></div>
-<div id="insights"></div>
-<details class="spread"><summary>Breakdown by field</summary><p>Review includes PR overlaps, missing dependencies and other warnings. Clear means dependency-ready without those flags.</p><div id="distribution"></div></details>
-<div id="path"></div><div id="branch"></div>
 </section>
+<section class="panel atlas">
+<div class="panel-head"><div><h2>Choose a wave</h2><small>Files in the same wave can move in parallel.</small></div><button id="overview">Physics atlas</button></div>
+<div id="strip" aria-label="Choose a wave"></div>
+<div class="panel-head"><h2 id="atlas-title">Physics fields</h2><div><button id="back" hidden>All fields</button> <button id="minus" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="plus" aria-label="Zoom in">+</button></div></div>
+<div id="pages"></div><div id="scene" tabindex="0"></div>
+<div id="focus-card"></div><p id="legend"></p>
+</section>
+<section class="panel heat"><div class="panel-head"><h2 id="heat-title">Unlocks by area</h2><small>One tile per move · darker means more files unlocked</small></div>
+<div id="tiles"></div><p>Counts assume earlier waves are complete. Files needing multiple moves in this wave are shared and excluded from individual totals. Counts include other areas.</p></section>
 <div class="layout">
-<section class="panel"><div class="panel-head"><h2>Upstreaming order</h2>
-<select id="rank" aria-label="Rank wave by"><option value="unlocks">Immediate unlocks</option><option value="out">Direct dependants</option><option value="reach">All downstream files</option><option value="depth">Critical depth</option><option value="age">Oldest first</option></select></div>
+<section class="panel"><div class="panel-head"><h2 id="order">Upstreaming order</h2>
+<select id="rank" aria-label="Rank wave by"><option value="unlocks">Files unlocked</option><option value="out">Direct dependants</option><option value="reach">All downstream files</option><option value="depth">Critical depth</option><option value="age">Oldest first</option></select></div>
 <div id="waves"></div></section>
 <aside class="panel" id="inspect" tabindex="-1"></aside>
 </div>
-<details class="notes"><summary>How ordering and conflicts are calculated</summary>
-<p>Each unit moves a whole file to the matching Core path. The graph combines Alpha imports and direct Lean type and body references, including generated helpers. Cycles move together. Selecting a result includes its entire file and all prerequisites, even outside the selected field. A smaller extraction or rewritten proof may need fewer files.</p>
-<p>Workstreams are weakly connected components. Each wave has distinct source and mapped Core paths. Open PRs and existing Core files need coordination. Shared import lists, API edits and changes after the snapshot can still conflict. Missing imports block recommendations. Review and Core CI remain necessary.</p>
-<p>Immediate unlocks count units in this plan that would have all prerequisites satisfied after the selected unit and simulated moves. Direct dependants, downstream reach and critical depth use the full graph. Age is the oldest known staging duration in a unit. The highlighted chain is one longest remaining route. Simulations stay in this tab.</p></details>
 </main></body></html>

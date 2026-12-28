@@ -1,3 +1,4 @@
+import {credits} from "./credits.mjs";
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -17,6 +18,12 @@ console.log('Validated register:',register.rows.length,'results;',register.const
 import {roadmap} from './roadmaps.mjs';
 const start=performance.now();
 const plan=roadmap(snapshot,register,rows);
+const authors=new Map();
+for(const r of register.rows){
+  if(!authors.has(r.path))authors.set(r.path,new Set());
+  if(r.provenance?.author)authors.get(r.path).add(r.provenance.author);
+}
+for(const u of plan.units)u.credits=u.files.map(f=>credits(fs.readFileSync(path.join(sourceDir,f),"utf8"),[...(authors.get(f)||[])]));
 console.log('Roadmaps:',plan.units.length,'units,',plan.streams,'streams,',
   plan.units.filter(u=>!u.blocked&&u.wave===1).length,'initial units,',
   Math.round(performance.now()-start),'ms');
