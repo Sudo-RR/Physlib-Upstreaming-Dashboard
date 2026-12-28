@@ -13,14 +13,24 @@ export function areas(rows){
   }
   return [...groups.values()].sort((a,b)=>a.f.localeCompare(b.f));
 }
+export function creditLines(by){
+  const lines=[];
+  for(const word of by.split(/\s+/)){
+    if(lines.length&&lines.at(-1).length+word.length<31)lines[lines.length-1]+=' '+word;
+    else lines.push(...(word.match(/.{1,30}/gu)||[]));
+  }
+  return lines;
+}
 export function layout(rows){
   const pos=new Map(),counts=[];
+  const lines=Math.max(1,...rows.map(u=>creditLines(u.credits?.join(' · ')||'Uncredited').length));
+  const stride=90+16*(lines-1);
   for(const u of rows){
     const k=u.level-1;
     counts[k]=(counts[k]||0)+1;
-    pos.set(u.i,{x:22+340*k,y:52+90*(counts[k]-1)});
+    pos.set(u.i,{x:22+340*k,y:52+stride*(counts[k]-1)});
   }
-  return {pos,counts,width:Math.max(330,counts.length*340+20),height:Math.max(240,Math.max(0,...counts)*90+65)};
+  return {pos,counts,nodeHeight:stride-16,width:Math.max(330,counts.length*340+20),height:Math.max(240,Math.max(0,...counts)*stride+65)};
 }
 export function draw(plan,units,selected,overview,esc,pick){
  const el=id=>document.getElementById(id);
@@ -39,7 +49,7 @@ export function draw(plan,units,selected,overview,esc,pick){
  const edges=groups.flatMap(g=>[...g.links].map(([f,n])=>({from:f,to:g.f,n}))).sort((a,b)=>b.n-a.n);
  el('atlas-title').textContent=overview?'Physics fields':'Dependency waves';
  el('legend').textContent=overview?'Each dot is a unit. Green dots are ready. Curves connect fields that share dependencies. Select a field to explore.':'Arrows lead from prerequisites to dependants. Select a unit to trace its prerequisites. Scroll to explore.';
- el('back').hidden=overview;
+
  if(overview){
    const compact=panel.clientWidth<760;
    if(compact)w=360;
@@ -76,17 +86,17 @@ export function draw(plan,units,selected,overview,esc,pick){
      const {x,y}=grid.pos.get(u.i);
      for(const j of u.pending){
        const p=grid.pos.get(j),start=p.x+244,mid=(start+x)/2;
-       body+='<path d="M'+start+' '+(p.y+37)+' C'+mid+' '+(p.y+37)+' '+mid+' '+(y+37)+' '+(x-3)+' '+(y+37)+'" stroke="#5378aa" stroke-width="1.6" fill="none" marker-end="url(#tip)" opacity="'+(active.has(u.i)?1:.27)+'"/>';
+       body+='<path d="M'+start+' '+(p.y+grid.nodeHeight/2)+' C'+mid+' '+(p.y+grid.nodeHeight/2)+' '+mid+' '+(y+grid.nodeHeight/2)+' '+(x-3)+' '+(y+grid.nodeHeight/2)+'" stroke="#5378aa" stroke-width="1.6" fill="none" marker-end="url(#tip)" opacity="'+(active.has(u.i)?1:.27)+'"/>';
      }
    }
    for(const u of rows){
      const {x,y}=grid.pos.get(u.i),by=u.credits?.join(' · ')||'Uncredited',s=short(u),focus=u.i===selected;
-     body+='<g role="button" tabindex="0" data-node="'+u.i+'" transform="translate('+x+' '+y+')" opacity="'+(active.has(u.i)||active.size<=1?1:.62)+'"><title>'+esc(title(u)+' · '+by)+'</title><rect width="244" height="74" rx="9" fill="'+(focus?'#173f76':u.level===plan.wave?'#e2edff':u.level>plan.wave?'#dbf8ee':'#fff')+'" stroke="'+(u.level>plan.wave?green:'#7d9dcc')+'"/><g fill="'+(focus?'white':'#16355b')+'"><text x="10" y="22" font-size="12" font-weight="600">'+esc(s.length>24?'…'+s.slice(-23):s)+'</text><text x="10" y="42" font-size="11">'+esc(label(u.fields[0]))+' · '+(u.blocked?'blocked':u.level>plan.wave?'unlock':u.level===plan.wave?u.unlocks+' new':'prior')+'</text><text x="10" y="60" font-size="11">'+esc(by.length>34?by.slice(0,32)+'…':by)+'</text></g></g>';
+     body+='<g role="button" tabindex="0" data-node="'+u.i+'" transform="translate('+x+' '+y+')" opacity="'+(active.has(u.i)||active.size<=1?1:.62)+'"><title>'+esc(title(u)+' · '+by)+'</title><rect width="244" height="'+grid.nodeHeight+'"  rx="9" fill="'+(focus?'#173f76':u.level===plan.wave?'#e2edff':u.level>plan.wave?'#dbf8ee':'#fff')+'" stroke="'+(u.level>plan.wave?green:'#7d9dcc')+'"/><g fill="'+(focus?'white':'#16355b')+'"><text x="10" y="22" font-size="12" font-weight="600">'+esc(s.length>24?'…'+s.slice(-23):s)+'</text><text x="10" y="42" font-size="11">'+esc(label(u.fields[0]))+' · '+(u.blocked?'blocked':u.level>plan.wave?'unlock':u.level===plan.wave?u.unlocks+' new':'prior')+'</text>'+creditLines(by).map((line,k)=>'<text x="10" y="'+(61+k*16)+'" font-size="12" font-weight="500">'+esc(line)+'</text>').join('')+'</g></g>';
    }
  }
  if(overview&&!panel.dataset.zoom)panel.dataset.scale=Math.min(1,panel.clientWidth/w);
  const scale=Number(panel.dataset.scale||1);
  panel.innerHTML=rows.length?'<svg viewBox="0 0 '+w+' '+h+'" width="'+w*scale+'" height="'+h*scale+'" fill="#16355b" aria-label="Upstream roadmap">'+body+'</svg>':'No remaining units in this selection.';
  const chosen=rows.find(u=>u.i===selected);
- el('focus-card').innerHTML=!overview&&chosen?'<b>'+esc(title(chosen))+'</b> · '+chosen.pending.length+' prerequisites · '+chosen.unlocks+' file'+(chosen.unlocks===1?'':'s')+' unlocked <a href="#inspect">Inspect ↓</a> <button id="trace">Plan this file</button>':'';
+ el('focus-card').innerHTML=!overview&&chosen?'<b>'+esc(title(chosen))+'</b> · '+chosen.pending.length+' prerequisites · '+chosen.unlocks+' file'+(chosen.unlocks===1?'':'s')+' unlocked <button id="details-link">Inspect ↓</button> <button id="trace">Plan this file</button>':'';
  }

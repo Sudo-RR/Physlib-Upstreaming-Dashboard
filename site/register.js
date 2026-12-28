@@ -1,3 +1,4 @@
+import {navigation} from './navigation.js';
 import {selectRows} from './register-model.js';
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12,10 +13,31 @@ let data,byId=new Map(),filtered=[],page=0,sort='age',direction=-1;
 const controls=['search','field','author','indicator','api','from','to','min','max','provenance','map-search'];
 const val=id=>$(id).value;
 function optionList(id,values,format=x=>x){for(const value of [...new Set(values)].filter(Boolean).sort((a,b)=>a.localeCompare(b))){const option=document.createElement('option');option.value=value;option.textContent=format(value);$(id).append(option)}}
-function apply(){
+let current='',trail=0,linked=false;
+const nav=navigation('register',()=>{
+ const params=new URLSearchParams();
+ for(const id of controls)if(val(id))params.set(id,val(id));
+ if(page)params.set('page',page+1);
+ if(val('page-size')!=='25')params.set('size',val('page-size'));
+ if(sort!=='age'||direction!==-1){params.set('sort',sort);params.set('direction',direction)}
+ if(current)params.set('result',current);
+ return {params,extra:{trail,linked,nested:!$('prior').hidden}};
+},(params,extra)=>{
+ for(const id of controls)$(id).value=params.get(id)||'';
+ $('page-size').value=['25','50','100'].includes(params.get('size'))?params.get('size'):'25';
+ sort=Array.from(document.querySelectorAll('th[data-key]'),t=>t.dataset.key).includes(params.get('sort'))?params.get('sort'):'age';
+ direction=params.get('direction')==='1'?1:-1;
+ current='';trail=extra.trail||0;linked=extra.linked??params.has('result');
+ apply();
+ page=Math.max(0,Math.min(Math.ceil(filtered.length/Number(val('page-size')))-1,parseInt(params.get('page'),10)-1||0));
+ render();
+ if(byId.has(params.get('result')))show(params.get('result'),true);
+ else {$('prior').hidden=true;$('inspector').close()}
+});
+function apply(event){
  if(!data)return;
  filtered=selectRows(data.rows,Object.fromEntries(controls.map(id=>[id,val(id)])),sort,direction);
- page=0;render();
+ page=0;render();nav.record(event?.target?.tagName==="INPUT");
 }
 function render(){
  const per=Number(val('page-size')),first=page*per,last=Math.min(first+per,filtered.length);
@@ -31,8 +53,17 @@ function refList(rows){
  if(!rows.length)return '<p class="small-note">None detected in the elaborated environment.</p>';
  return '<ul class="ref-list">'+rows.map(r=>'<li>'+(byId.has(r.id)?'<button class="result" data-id="'+esc(r.id)+'">'+esc(r.id)+'</button>':'<a href="'+esc(sourceLink(r))+'" target="_blank" rel="noopener">'+esc(r.id)+' ↗</a>')+'<span class="file">'+esc(r.module)+(r.kind?' · '+esc(r.kind.join(' + ')):'')+'</span></li>').join('')+'</ul>';
 }
-function show(id){
+function show(id,restore=false){
  const r=byId.get(id);if(!r)return;
+ if(!restore&&current===id)return;
+ if(!restore)trail++;
+ current=id;
+ if(restore)$('prior').hidden=!history.state?.extra?.nested;
+ else $('prior').hidden=!$('inspector').open;
+ if(linked&&!trail&&history.state?.depth){$('prior').hidden=false;$('prior').textContent='← Back'}
+ else $('prior').textContent='← Previous result';
+ $('drawer-title').hidden=!$('prior').hidden;
+ nav.record();
  const p=r.provenance;
  $('detail').innerHTML='<div class="breadcrumb">'+esc(field(r.field))+'</div><h2 id="detail-title">'+esc(r.id)+'</h2><a href="'+esc(sourceLink(r))+'" target="_blank" rel="noopener">'+esc(r.path)+':'+r.line+' ↗</a><div class="detail-grid"><div><small>Merge indicator</small>'+pill(r)+'</div><div><small>Time in staging</small>'+ (r.age===null?'Unknown':fmt(r.age)+' days')+'</div><div><small>Date created</small>'+esc(date(p?.created))+'</div><div><small>Author</small>'+esc(p?.author??'Unknown')+'</div></div>'+
  (p?'<p class="small-note">Earliest observed header addition: <a href="'+upstream+'/commit/'+esc(p.commit)+'" target="_blank" rel="noopener">'+esc(p.commit.slice(0,12))+' ↗</a> · staged '+esc(date(p.staged))+(p.stagingCommit?' · <a href="'+upstream+'/commit/'+esc(p.stagingCommit)+'" target="_blank" rel="noopener">staging commit ↗</a>':'')+'</p>':'<p class="small-note">No matching Git creation evidence was found.</p>')+
@@ -48,12 +79,18 @@ function show(id){
  if(!$('inspector').open)$('inspector').showModal();$('inspector').scrollTop=0;$('close').focus();
 }
 document.addEventListener('click',e=>{const item=e.target.closest('[data-id]');if(item)show(item.dataset.id);const th=e.target.closest('th[data-key]');if(th&&data){if(sort===th.dataset.key)direction*=-1;else{sort=th.dataset.key;direction=1}apply()}const metric=e.target.closest('[data-indicator]');if(metric&&data){$('indicator').value=metric.dataset.indicator;apply();$('backlog-title').scrollIntoView({behavior:'smooth'})}});
-$('close').onclick=()=>$('inspector').close();
+$('prior').onclick=()=>history.back();
+function dismiss(){
+ if(trail&&!linked){history.go(-trail);return}
+ current='';linked=false;trail=0;$('inspector').close();$('prior').hidden=true;nav.record(true);
+}
+$('close').onclick=dismiss;
+$('inspector').oncancel=e=>{e.preventDefault();dismiss()};
 for(const id of controls)$(id).addEventListener('input',apply);
 $('reset').onclick=()=>{for(const id of controls)$(id).value='';apply()};
-$('page-size').onchange=()=>{page=0;if(data)render()};
-$('previous').onclick=()=>{if(page>0){page--;render()}};
-$('next').onclick=()=>{if((page+1)*Number(val('page-size'))<filtered.length){page++;render()}};
+$('page-size').onchange=()=>{page=0;if(data){render();nav.record()}};
+$('previous').onclick=()=>{if(page>0){page--;render();nav.record();$('backlog-title').scrollIntoView()}};
+$('next').onclick=()=>{if((page+1)*Number(val('page-size'))<filtered.length){page++;render();nav.record();$('backlog-title').scrollIntoView()}};
 async function load(){
  try{
   const response=await fetch('data/register.json',{cache:'no-cache'});
@@ -66,9 +103,7 @@ async function load(){
   for(const key of Object.keys(labels))$(key).textContent=fmt(data.rows.filter(r=>r.indicator===key).length);
   $('median-note').textContent='Median nonzero coupling: '+data.threshold+'. Indicators measure unique direct Alpha links, not proof validity or review approval.';
   optionList('field',data.rows.map(r=>r.field),field);optionList('author',data.rows.map(r=>r.provenance?.author));
-  apply();
-  const selected=new URLSearchParams(location.search).get('result');
-  if(selected)show(selected);
- }catch(e){$('source').textContent='Declaration register unavailable. No dependency claims are shown.';$('source').classList.add('source-error');$('rows').innerHTML='<tr><td colspan="7" class="empty">The declaration snapshot is not available. <a href="analytics.html">Open module analytics</a> or <a href="'+repo+'/actions">check refresh status</a>.</td></tr>';console.error(e)}
+  nav.visit();
+ }catch(e){$('source').textContent='Declaration register unavailable. No dependency claims are shown.';$('source').classList.add('source-error');$('rows').innerHTML='<tr><td colspan="7" class="empty">The declaration snapshot is not available. <a href="'+repo+'/actions">check refresh status</a>.</td></tr>';console.error(e)}
 }
 load();

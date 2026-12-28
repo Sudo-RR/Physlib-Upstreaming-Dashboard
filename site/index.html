@@ -12,7 +12,7 @@
 <script type="module" src="register.js"></script>
 </head>
 <body>
-<header class="top"><div class="wrap nav"><a class="brand" href="./">Phys<span>lib</span> <small>Upstreaming</small></a><nav aria-label="Dashboard"><a class="active" href="./" aria-current="page">Staging register</a><a href="roadmaps.html">Upstream roadmaps</a><a href="analytics.html">Module analytics</a><a href="https://physlib.io/">Physlib ↗</a><a href="https://github.com/Sudo-RR/Physlib-Upstreaming-Dashboard">GitHub ↗</a></nav></div></header>
+<header class="top"><div class="wrap nav"><a class="brand" href="./">Phys<span>lib</span> <small>Upstreaming</small></a><nav aria-label="Dashboard"><button id="return" hidden>← Back</button><a class="active" href="./" aria-current="page">Register</a><a href="roadmaps.html">Roadmaps</a></nav></div></header>
 <main class="wrap">
 <section class="intro"><div class="breadcrumb">PhyslibAlpha <span>→</span> Physlib Core</div><h1>Alpha staging register</h1><p>Explore staged declarations, their provenance and dependency pressure before planning an upstream contribution.</p><div class="source" id="source" role="status">Loading the latest register…</div></section>
 <section class="metrics" aria-label="Register summary">
@@ -42,6 +42,6 @@
 </section>
 <section class="notes"><h2>How to read the register</h2><div><p><b>Dependency signals.</b> Green means no direct Alpha coupling; yellow and red compare nonzero coupling against the median. References come from elaborated Lean types and values, including helper constants. None of these signals certify that a declaration can merge independently or has passed review.</p><p><b>Provenance.</b> Creation is the earliest observed matching declaration header in the current Alpha file's Git history, with author from that commit and staging duration from the first-parent branch history. Renames and duplicate names can limit certainty. Missing evidence stays unknown. The register refreshes every six hours.</p><p><b>API maps.</b> Explicit file-and-name references are inferred; a manually reviewed label takes precedence. Use the inspector to propose a persistent label in this dashboard repository.</p></div></section>
 </main>
-<footer class="wrap footer"><span>Independent Physlib contribution dashboard</span><a href="https://sudo-rr.github.io/Physlib-knowledge-graph/">Physlib City ↗</a><a href="analytics.html">Module analytics</a></footer>
-<dialog id="inspector" aria-labelledby="detail-title"><header class="drawer-head"><span>Declaration inspector</span><button id="close" class="button secondary" aria-label="Close inspector">Close ×</button></header><div id="detail"></div></dialog>
+<footer class="wrap footer"><span>Independent Physlib contribution dashboard</span><a href="https://sudo-rr.github.io/Physlib-knowledge-graph/">Physlib City ↗</a><a href="https://physlib.io/">Physlib ↗</a><a href="https://github.com/Sudo-RR/Physlib-Upstreaming-Dashboard">GitHub ↗</a></footer>
+<dialog id="inspector" aria-labelledby="detail-title"><header class="drawer-head"><button class="button secondary" id="prior" hidden>← Previous result</button><span id="drawer-title">Declaration inspector</span><button id="close" class="button secondary" aria-label="Close inspector">Close ×</button></header><div id="detail"></div></dialog>
 </body></html>

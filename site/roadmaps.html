@@ -12,7 +12,7 @@
 <script type="module" src="roadmaps.js"></script>
 <link rel="stylesheet" href="roadmaps.css"></head>
 <body>
-<header class="top"><div class="wrap nav"><a class="brand" href="./">Phys<span>lib</span> <small>Upstreaming</small></a><nav aria-label="Dashboard"><a href="./">Staging register</a><a class="active" aria-current="page" href="roadmaps.html">Upstream roadmaps</a><a href="analytics.html">Module analytics</a><a href="https://physlib.io/">Physlib ↗</a><a href="https://github.com/Sudo-RR/Physlib-Upstreaming-Dashboard">GitHub ↗</a></nav></div></header>
+<header class="top"><div class="wrap nav"><a class="brand" href="./">Phys<span>lib</span> <small>Upstreaming</small></a><nav aria-label="Dashboard"><button id="return" hidden>← Back</button><a href="./">Register</a><a class="active" aria-current="page" href="roadmaps.html">Roadmaps</a></nav></div></header>
 <main class="wrap">
 <section class="intro"><div class="breadcrumb">PhyslibAlpha → Physlib Core</div>
 <h1>Upstream roadmaps</h1>
@@ -31,7 +31,7 @@
 <section class="panel atlas">
 <div class="panel-head"><div><h2>Choose a wave</h2><small>Files in the same wave can move in parallel.</small></div><button id="overview">Physics atlas</button></div>
 <div id="strip" aria-label="Choose a wave"></div>
-<div class="panel-head"><h2 id="atlas-title">Physics fields</h2><div><button id="back" hidden>All fields</button> <button id="minus" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="plus" aria-label="Zoom in">+</button></div></div>
+<div class="panel-head"><h2 id="atlas-title">Physics fields</h2><div> <button id="minus" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="plus" aria-label="Zoom in">+</button></div></div>
 <div id="pages"></div><div id="scene" tabindex="0"></div>
 <div id="focus-card"></div><p id="legend"></p>
 </section>
@@ -43,4 +43,4 @@
 <div id="waves"></div></section>
 <aside class="panel" id="inspect" tabindex="-1"></aside>
 </div>
-</main></body></html>
+</main><footer class="wrap footer"><a href="https://physlib.io/">Physlib ↗</a><a href="https://github.com/Sudo-RR/Physlib-Upstreaming-Dashboard">GitHub ↗</a></footer></body></html>
