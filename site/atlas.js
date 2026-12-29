@@ -85,18 +85,18 @@ export function draw(plan,units,selected,overview,esc,pick){
    for(const u of rows){
      const {x,y}=grid.pos.get(u.i);
      for(const j of u.pending){
-       const p=grid.pos.get(j),start=p.x+244,mid=(start+x)/2;
-       body+='<path d="M'+start+' '+(p.y+grid.nodeHeight/2)+' C'+mid+' '+(p.y+grid.nodeHeight/2)+' '+mid+' '+(y+grid.nodeHeight/2)+' '+(x-3)+' '+(y+grid.nodeHeight/2)+'" stroke="#5378aa" stroke-width="1.6" fill="none" marker-end="url(#tip)" opacity="'+(active.has(u.i)?1:.27)+'"/>';
+       const p=grid.pos.get(j);if(!p)continue;const start=p.x+244,mid=(start+x)/2;
+       body+='<path d="M'+start+' '+(p.y+grid.nodeHeight/2)+' C'+mid+' '+(p.y+grid.nodeHeight/2)+' '+mid+' '+(y+grid.nodeHeight/2)+' '+(x-3)+' '+(y+grid.nodeHeight/2)+'" stroke="#5378aa" stroke-width="1.6" fill="none" marker-end="url(#tip)" opacity="'+(plan.wave===null||active.has(u.i)||u.level===plan.wave?1:.27)+'"/>';
      }
    }
    for(const u of rows){
      const {x,y}=grid.pos.get(u.i),by=u.credits?.join(' · ')||'Uncredited',s=short(u),focus=u.i===selected;
-     body+='<g role="button" tabindex="0" data-node="'+u.i+'" transform="translate('+x+' '+y+')" opacity="'+(active.has(u.i)||active.size<=1?1:.62)+'"><title>'+esc(title(u)+' · '+by)+'</title><rect width="244" height="'+grid.nodeHeight+'"  rx="9" fill="'+(focus?'#173f76':u.level===plan.wave?'#e2edff':u.level>plan.wave?'#dbf8ee':'#fff')+'" stroke="'+(u.level>plan.wave?green:'#7d9dcc')+'"/><g fill="'+(focus?'white':'#16355b')+'"><text x="10" y="22" font-size="12" font-weight="600">'+esc(s.length>24?'…'+s.slice(-23):s)+'</text><text x="10" y="42" font-size="11">'+esc(label(u.fields[0]))+' · '+(u.blocked?'blocked':u.level>plan.wave?'unlock':u.level===plan.wave?u.unlocks+' new':'prior')+'</text>'+creditLines(by).map((line,k)=>'<text x="10" y="'+(61+k*16)+'" font-size="12" font-weight="500">'+esc(line)+'</text>').join('')+'</g></g>';
+     body+='<g role="button" tabindex="0" data-node="'+u.i+'" transform="translate('+x+' '+y+')" opacity="'+(plan.wave===null||active.has(u.i)||u.level===plan.wave?1:.42)+'"><title>'+esc(title(u)+' · '+by)+'</title><rect width="244" height="'+grid.nodeHeight+'"  rx="9" fill="'+(focus?'#173f76':u.level===plan.wave?'#e2edff':plan.wave!==null&&u.level>plan.wave?'#dbf8ee':'#fff')+'" stroke="'+(plan.wave!==null&&u.level>plan.wave?green:'#7d9dcc')+'"/><g fill="'+(focus?'white':'#16355b')+'"><text x="10" y="22" font-size="12" font-weight="600">'+esc(s.length>24?'…'+s.slice(-23):s)+'</text><text x="10" y="42" font-size="11">'+esc(label(u.fields[0]))+' · '+(u.blocked?'blocked':plan.wave===null?u.unlocks+' new':u.level>plan.wave?'later':u.level===plan.wave?u.unlocks+' new':'prior')+'</text>'+creditLines(by).map((line,k)=>'<text x="10" y="'+(61+k*16)+'" font-size="12" font-weight="500">'+esc(line)+'</text>').join('')+'</g></g>';
    }
  }
  if(overview&&!panel.dataset.zoom)panel.dataset.scale=Math.min(1,panel.clientWidth/w);
  const scale=Number(panel.dataset.scale||1);
  panel.innerHTML=rows.length?'<svg viewBox="0 0 '+w+' '+h+'" width="'+w*scale+'" height="'+h*scale+'" fill="#16355b" aria-label="Upstream roadmap">'+body+'</svg>':'No remaining units in this selection.';
  const chosen=rows.find(u=>u.i===selected);
- el('focus-card').innerHTML=!overview&&chosen?'<b>'+esc(title(chosen))+'</b> · '+chosen.pending.length+' prerequisites · '+chosen.unlocks+' file'+(chosen.unlocks===1?'':'s')+' unlocked <button id="trace">Focus graph</button> <a class="button" id="details-link">Plan this file →</a>':'';
+ el('focus-card').innerHTML=!overview&&chosen?'<b>'+esc(title(chosen))+'</b> · '+chosen.pending.length+' prerequisites · '+chosen.unlocks+' file'+(chosen.unlocks===1?'':'s')+' unlocked <button id="trace">Focus graph</button> <a class="button" id="details-link">Plan this for Upstreaming →</a>':'';
  }

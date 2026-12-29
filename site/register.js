@@ -96,7 +96,7 @@ async function show(id,restore=false){
      }
      return seen.size-1;
    };
-   $('detail').innerHTML='<div class="breadcrumb">'+esc(field(file.field))+' · Wave '+file.wave+'</div><h2 id="detail-title">'+esc(file.path)+'</h2><p>'+esc(file.author)+'</p><a class="button" href="roadmaps.html?target='+encodeURIComponent(file.path)+'">Graph</a> <a class="button" href="planner.html?target='+encodeURIComponent(file.path)+'">Planner</a> <a href="'+esc(sourceLink(file))+'">Source ↗</a>'+
+   $('detail').innerHTML='<div class="breadcrumb">'+esc(field(file.field))+' · Wave '+file.wave+'</div><h2 id="detail-title">'+esc(file.path)+'</h2><p>'+esc(file.author)+'</p><a class="button" href="roadmaps.html?target='+encodeURIComponent(file.path)+'">Graph</a> <a class="button" href="planner.html?target='+encodeURIComponent(file.path)+'">Plan this for Upstreaming</a> <a href="'+esc(sourceLink(file))+'">Source ↗</a>'+
     '<h3>'+esc(file.action)+'</h3><p>Created '+date(file.created)+' · Last edit '+date(file.edited)+' · '+(file.idle??'Unknown')+' days since edit</p><p>Transitive Alpha imports over '+days+' days · '+(file.counts[days]??'Unknown')+' → '+(file.counts[0]??'Unknown')+'</p><p>'+esc([...file.warnings,...file.prs.map(n=>'PR #'+n),file.map].filter(Boolean).join(' · '))+'</p>'+
     '<h3>Prerequisites · '+file.needs+' direct / '+reach('deps')+' total</h3>'+links(file.deps)+'<h3>Dependants · '+file.used+' direct / '+reach('out')+' total</h3>'+links(file.out)+(file.peers.length?'<h3>Move together</h3>'+links(file.peers):'')+
     '<h3>Declarations · '+file.n+'</h3>'+file.declarations.map(d=>btn(d,d)).join('<br>');
