@@ -40,10 +40,24 @@ function apply(event){
  filtered=selectRows(data.rows,Object.fromEntries(controls.map(id=>[id,val(id)])),sort,direction);
  page=0;render();nav.record(event?.target?.tagName==="INPUT");
 }
+const headings=[...document.querySelectorAll('#headers th')];
+for(const th of headings)$('sort-column').add(new Option(th.dataset.key==='needs'?'Prerequisites':th.textContent,th.dataset.key));
+$('sort-column').onchange=()=>{sort=val('sort-column');direction=1;apply()};
+$('direction').onclick=()=>{direction*=-1;apply()};
 function render(){
+ $('sort-column').value=sort;
+ $('direction').textContent=direction===1?'↑ Ascending':'↓ Descending';
  const per=Number(val('page-size')),first=page*per,last=Math.min(first+per,filtered.length);
  $('count').textContent=fmt(filtered.length)+' of '+fmt(data.rows.length)+' files';
- $('rows').innerHTML=filtered.slice(first,last).map(r=>'<tr><td><button class="result" data-id="'+esc(r.id)+'">'+esc(r.path.replace('PhyslibAlpha/',''))+'</button></td><td><b>'+esc(r.action)+'</b></td><td>'+esc(field(r.field))+'</td><td>'+esc(r.author)+'</td><td>'+r.n+'</td><td>'+date(r.created)+'</td><td>'+date(r.edited)+'</td><td>'+(r.age??'—')+' d</td><td>'+r.needs+'</td><td>'+r.used+'</td><td>'+pill(r)+'</td><td>'+esc(r.map||'—')+'</td></tr>').join('')||'<tr><td colspan="12">No matching files</td></tr>';
+ $('rows').innerHTML=filtered.slice(first,last).map(r=>{
+   const path=r.path.split('/').slice(1);
+   return '<tr><td><small>'+esc(field(r.field))+'</small><button class="result" data-id="'+esc(r.id)+'">'+esc(path.slice(1).join('/')||path[0])+'</button><small>'+r.n+' declarations</small></td>'+
+     '<td><b>'+esc(r.action)+'</b><small>Coupling '+pill(r)+'</small></td>'+
+     '<td>'+esc(r.author)+'</td>'+
+     '<td><b>'+(r.age??'—')+' days</b><small>Created '+date(r.created)+'<br>Edited '+date(r.edited)+'</small></td>'+
+     '<td>'+r.needs+' prerequisites<br>'+r.used+' dependants</td>'+
+     '<td>'+esc(r.map||'—')+'</td></tr>';
+ }).join('')||'<tr><td colspan="6">No matching files</td></tr>';
  $('page-caption').textContent=filtered.length?'Showing '+fmt(first+1)+'–'+fmt(last)+' of '+fmt(filtered.length):'0 results';
  $('page-number').textContent=String(page+1);
  $('previous').disabled=page===0;$('next').disabled=last>=filtered.length;
