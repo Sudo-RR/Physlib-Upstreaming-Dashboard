@@ -7,9 +7,9 @@ export function prepare(units){
    u.score=fileCount(impact.get(u.i));
  }
 }
-export function schedulePlan(units,{area,min=0,target,order}){
+export function schedulePlan(units,{area,min=0,target,order,allowed}){
  const goals=units.filter(u=>target?u.files.includes(target):
-   (!area||u.fields.includes(area))&&u.score>=min);
+   (!area||u.fields.includes(area))&&u.score>=min&&(!allowed||u.files.some(f=>allowed.has(f))));
  const roots=new Set(goals.map(u=>u.i));
  const included=closure(units,roots);
  const waves=[];

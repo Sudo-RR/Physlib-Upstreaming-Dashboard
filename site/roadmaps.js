@@ -1,6 +1,6 @@
 import {navigation} from './navigation.js';
-import {impacts,graphRows,fileCount} from './waves.js';
-let wave=1,list=[],impact,overview=false;
+import {impacts,fileCount} from './waves.js';
+let wave=1,list=[],impact,overview=false,highlight=false;
 const files=n=>n+(n===1?' file':' files');
 const credit=u=>u.credits?.join(' · ')||'Uncredited';
 import {draw,label} from './atlas.js';
@@ -19,7 +19,7 @@ const nav=navigation('roadmap',()=>{
  if(target)params.set('target',target);
  for(const k of fields)if($(k).value)params.set(k,$(k).value);
  if($('rank').value!=='unlocks')params.set('rank',$('rank').value);
- if(wave>1)params.set('wave',wave);
+ if(highlight)params.set('wave',wave);
  if(selected!==undefined&&selected!==list[0]?.i)params.set('file',units[selected].files[0]);
  if(overview)params.set('view','atlas');
  return {params,extra:{}};
@@ -33,7 +33,7 @@ const nav=navigation('roadmap',()=>{
  selected=files.get(params.get('file'));
  refresh();
  const level=Number(params.get('wave'))||1;
- if(rows.size&&plan.rows.some(u=>u.level===level)&&(!target||params.has('wave')||history.state?.key==='roadmap'))choose(level,selected);
+ if(rows.size&&plan.rows.some(u=>u.level===level)&&params.has('wave'))choose(level,selected);
  if(params.get('view')==='atlas'){overview=true;paint()}
 });
 function selectTarget(value){
@@ -64,7 +64,7 @@ function refresh(){
   const peak=Math.max(1,...sizes);
   $('strip').innerHTML=sizes.map((n,i)=>'<button data-wave="'+(i+1)+'"><strong>Wave '+(i+1)+'</strong><span>'+files(n)+'</span><i style="width:'+100*n/peak+'%"></i></button>').join('');
   const id=selected??found?.[1];
-  choose(rows.get(id)?.level||1,id);
+  choose(rows.get(id)?.level||1,id,false);
 }
 function score(u){
   const k=$('rank').value;
@@ -74,8 +74,8 @@ function score(u){
   }
   return k==='out'?u.out.length:u[k]??-1;
 }
-function choose(level,id){
- wave=level;overview=false;
+function choose(level,id,focus=true){
+ wave=level;overview=false;highlight=focus;
  list=plan.rows.filter(u=>u.level===level).sort((a,b)=>score(b)-score(a)||a.i-b.i);
  selected=list.some(u=>u.i===id)?id:list[0]?.i;
  const max=Math.max(1,...list.map(u=>u.unlocks));
@@ -85,7 +85,7 @@ function choose(level,id){
    if(!groups.has(f))groups.set(f,[]);
    groups.get(f).push(u);
  }
- $('strip').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.wave)===wave));
+ $('strip').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',highlight&&Number(b.dataset.wave)===wave));
  const tab=$('strip').querySelector('[aria-pressed=true]');
  if(tab)$('strip').scrollLeft=tab.offsetLeft-$('strip').offsetLeft-20;
  $('order').textContent='Wave '+wave+' · '+files(fileCount(list));
@@ -101,13 +101,17 @@ function paint(){
  $('overview').textContent=overview?'Wave graph':'Physics atlas';
  const offset=Math.max(0,Math.floor(list.findIndex(u=>u.i===selected)/6)*6);
  const batch=list.slice(offset,offset+6);
- const graph=graphRows(batch,rows,impact);
- draw(overview?plan:{rows:graph,wave},units,selected,overview,esc,pick);
+ const graph=plan.rows;
+ draw(overview?plan:{rows:graph,wave:highlight?wave:null},units,highlight?selected:undefined,overview,esc,pick);
+ $('all-waves').setAttribute('aria-pressed',String(!highlight&&!overview));
+ const params=new URLSearchParams();
+ if(target)params.set('target',target);else for(const k of fields)if($(k).value)params.set(k,$(k).value);
+ $('plan-link').href='planner.html?'+params;
  $('pages').innerHTML='';
  if(!overview){
-   $('atlas-title').textContent='Wave '+wave+' · '+files(fileCount(list));
+   $('atlas-title').textContent=highlight?'Wave '+wave+' · '+files(fileCount(list)):'All waves · '+files(fileCount(graph));
    $('legend').textContent='White · earlier prerequisites. Blue · chosen wave. Green · files unlocked next. Arrows show dependencies along these routes.';
-   if(list.length>6){
+   if(highlight&&list.length>6){
      $('pages').innerHTML='<button id="prev">‹ Previous</button> '+(offset+1)+'–'+(offset+batch.length)+' of '+list.length+' <button id="next">Next ›</button>';
      $('prev').disabled=!offset;$('next').disabled=offset+6>=list.length;
      $('prev').onclick=()=>choose(wave,list[offset-6].i);
@@ -117,12 +121,6 @@ function paint(){
      $('details-link').href='planner.html?target='+encodeURIComponent(units[selected].files[0]);
      $('trace').onclick=()=>selectTarget(units[selected].files[0]);
      const by=document.createElement('div');by.textContent='Contributors · '+credit(rows.get(selected));$('focus-card').append(by);
-   }
-   const scene=$('scene'),node=scene.querySelector('[data-node="'+selected+'"]');
-   if(node){
-     const a=node.getBoundingClientRect(),b=scene.getBoundingClientRect();
-     scene.scrollLeft+=a.left-b.left-(scene.clientWidth-a.width)/2;
-     scene.scrollTop+=a.top-b.top-(scene.clientHeight-a.height)/2;
    }
  }
 }
@@ -173,6 +171,7 @@ async function start(){
  }
  scene.onclick=activate;
  $('overview').onclick=()=>{overview=!overview;paint();nav.record()};
+ $('all-waves').onclick=()=>choose(wave,selected,false);
  $('strip').onclick=e=>{const b=e.target.closest('button');if(b)choose(Number(b.dataset.wave))};
  scene.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();activate(e)}};
  scene.onmouseover=e=>{
@@ -180,7 +179,7 @@ async function start(){
    for(const path of scene.querySelectorAll('[data-edge]'))path.style.opacity=!f||path.dataset.edge.split('|').includes(f)?1:.08;
  };
  scene.onmouseleave=()=>scene.querySelectorAll('[data-edge]').forEach(p=>p.style.opacity=1);
- $('rank').onchange=()=>choose(wave);
+ $('rank').onchange=()=>choose(wave,selected,highlight);
  document.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;
    if(b.dataset.target)selectTarget(b.dataset.target);

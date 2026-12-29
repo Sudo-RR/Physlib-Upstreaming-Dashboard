@@ -12,7 +12,7 @@
 <script type="module" src="planner.js"></script>
 <link rel="stylesheet" href="planner.css"></head>
 <body>
-<header class="top"><div class="wrap nav"><a class="brand" href="./">Phys<span>lib</span> <small>Upstreaming</small></a><nav aria-label="Dashboard"><button id="return" hidden>← Back</button><a href="./">Register</a><a href="roadmaps.html">Roadmaps</a><a class="active" aria-current="page" href="planner.html">Planner</a></nav></div></header>
+<header class="top"><div class="wrap nav"><a class="brand" href="./">Phys<span>lib</span> <small>Upstreaming</small></a><nav aria-label="Dashboard"><button id="return" hidden>← Back</button><a id="return-plan" href="roadmaps.html">← Return to roadmap</a></nav></div></header>
 <main class="wrap">
 <section class="intro"><div class="breadcrumb">PhyslibAlpha → Physlib Core</div>
 <h1>Upstream planner</h1><div class="source" id="source">Loading tasks…</div></section>
@@ -24,7 +24,7 @@
 <label>File or declaration<input type="search" id="find" placeholder="Find a target…"></label>
 <button type="reset" class="button secondary">Clear filters</button></form>
 <div id="matches"></div><div id="target"></div>
-<div class="bar"><strong id="counts" aria-live="polite"></strong><select id="jump" aria-label="Jump to wave"></select><button id="export" class="button secondary">Export CSV</button></div></section>
+<div class="bar"><strong id="counts" aria-live="polite"></strong><select id="jump" aria-label="Jump to wave"></select><button id="export" class="button secondary" disabled title="GitHub issue export coming later">Export to GitHub (coming soon)</button></div></section>
 <p class="hint"><strong>Within a wave, merge in any order.</strong> Move right as each task’s prerequisites land. Check overlapping PRs and shared files before merging.</p>
 <div id="board" tabindex="0" aria-label="Tasks by wave"></div>
 <p class="hint">Unlocks count files across all areas whose only remaining prerequisite is this task after earlier waves. Shared unlocks are excluded. Assignments, status and notes stay in this browser. The six-hour refresh updates dependencies.</p>
