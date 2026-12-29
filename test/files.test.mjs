@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {history} from '../scripts/files.mjs';
+import {recommend} from '../site/register-model.js';
+import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
+test('historical import closure and recommendations',()=>{
+ const cwd=fs.mkdtempSync('/tmp/history-');
+ const git=(...args)=>execFileSync('git',args,{cwd,env:{...process.env,GIT_AUTHOR_DATE:'2025-01-01T00:00:00Z',GIT_COMMITTER_DATE:'2025-01-01T00:00:00Z'}});
+ git('init','-q');fs.mkdirSync(cwd+'/PhyslibAlpha');
+ fs.writeFileSync(cwd+'/PhyslibAlpha/B.lean','import PhyslibAlpha.A');
+ fs.writeFileSync(cwd+'/PhyslibAlpha/A.lean','import Mathlib');
+ git('add','.');git('-c','user.name=test','-c','user.email=test@example.org','commit','-qm','init');
+ const r=history(cwd,Date.parse('2026-01-01'))('PhyslibAlpha/B.lean');
+ assert.equal(r.counts[90],1);
+ const f={...r,peers:[],prs:[],warnings:[],needs:1};
+ assert.equal(recommend(f,90),'Review for deletion');
+ assert.equal(recommend({...f,used:1},90),'Resolve blocker');
+ assert.equal(recommend({...f,counts:{0:0,90:1}},90),'Continue development');
+ fs.rmSync(cwd,{recursive:true});
+});

@@ -17,3 +17,4 @@
  .nav nav{width:100%;min-height:42px}
  #inspect{max-height:none}
 }
+table{min-width:1630px}#rows td:first-child{min-width:260px}#rows td:nth-child(2){min-width:148px}#rows td{overflow-wrap:anywhere}#detail .result{margin:4px 0}

@@ -14,34 +14,37 @@
 <body>
 <header class="top"><div class="wrap nav"><a class="brand" href="./">Phys<span>lib</span> <small>Upstreaming</small></a><nav aria-label="Dashboard"><button id="return" hidden>← Back</button><a class="active" href="./" aria-current="page">Register</a><a href="roadmaps.html">Roadmaps</a><a href="planner.html">Planner</a></nav></div></header>
 <main class="wrap">
-<section class="intro"><div class="breadcrumb">PhyslibAlpha <span>→</span> Physlib Core</div><h1>Alpha staging register</h1><p>Explore staged declarations, their provenance and dependency pressure before planning an upstream contribution.</p><div class="source" id="source" role="status">Loading the latest register…</div></section>
+<section class="intro"><div class="breadcrumb">PhyslibAlpha <span>→</span> Physlib Core</div><h1>Alpha staging register</h1><p>Find a file, check what it needs and explore its declarations.</p><div class="source" id="source" role="status">Loading the latest register…</div></section>
 <section class="metrics" aria-label="Register summary">
-<div class="metric"><span>Staged results</span><strong id="total">—</strong><small>Named declarations</small></div>
-<button class="metric metric-button" data-indicator="green"><span><i class="dot green"></i> Immediate candidates</span><strong id="green">—</strong><small>No Alpha references</small></button>
+<div class="metric"><span>Staged files</span><strong id="total">—</strong><small>Alpha modules</small></div>
+<button class="metric metric-button" data-indicator="green"><span><i class="dot green"></i> Isolated files</span><strong id="green">—</strong><small>No Alpha links</small></button>
 <button class="metric metric-button" data-indicator="yellow"><span><i class="dot yellow"></i> Lower coupling</span><strong id="yellow">—</strong><small>At or below median</small></button>
 <button class="metric metric-button" data-indicator="red"><span><i class="dot red"></i> Higher coupling</span><strong id="red">—</strong><small>Above median</small></button>
 </section>
 <section class="panel" aria-labelledby="backlog-title">
 <div class="panel-head"><div><h2 id="backlog-title">Staging backlog</h2><p id="median-note">Merge indicators measure dependency coupling, not proof validity or review approval.</p></div><span id="count" aria-live="polite"></span></div>
 <div class="filters">
-<label class="wide">Search results<input id="search" type="search" placeholder="Declaration or Lean file"></label>
+<label class="wide">Search files<input id="search" type="search" placeholder="Declaration or Lean file"></label>
 <label>Field<select id="field"><option value="">All fields</option></select></label>
 <label>Author<select id="author"><option value="">All authors</option></select></label>
-<label>Merge indicator<select id="indicator"><option value="">All indicators</option><option value="green">Green — immediate</option><option value="yellow">Yellow — lower</option><option value="red">Red — higher</option></select></label>
+<label>Merge indicator<select id="indicator"><option value="">All indicators</option><option value="green">Green — isolated</option><option value="yellow">Yellow — lower</option><option value="red">Red — higher</option></select></label>
 <label>API map<select id="api"><option value="">All mappings</option><option value="manual">Manual</option><option value="inferred">Inferred</option><option value="none">Unassigned</option></select></label>
 <label>Created from<input type="date" id="from"></label><label>Created to<input type="date" id="to"></label>
 <label>Min. days in staging<input type="number" id="min" min="0" placeholder="Any"></label><label>Max. days in staging<input type="number" id="max" min="0" placeholder="Any"></label>
 <label>Provenance<select id="provenance"><option value="">Any</option><option value="known">Known</option><option value="unknown">Unknown</option></select></label>
 <label>API map search<input type="search" id="map-search" placeholder="Map name or path"></label>
+<label>Recommended action<select id="action"><option value="">All actions</option></select></label>
+<label>Inactivity window<select id="window"><option value="">90 days</option><option value="30">30 days</option><option value="60">60 days</option><option value="180">180 days</option><option value="365">365 days</option></select></label>
+<label>Edited on or before<input type="date" id="edited"></label><label>Min. declarations<input id="n" type="number" min="0"></label><label>Min. prerequisites<input id="needs" type="number" min="0"></label><label>Min. dependants<input id="used" type="number" min="0"></label>
 <button id="reset" class="button secondary">Clear filters</button>
 </div>
 <div class="table-scroll"><table><thead><tr id="headers">
-<th scope="col" data-key="id"><button>Result</button></th><th scope="col" data-key="field"><button>Field</button></th><th scope="col" data-key="created"><button>Date created</button></th><th scope="col" data-key="author"><button>Author</button></th><th scope="col" data-key="age"><button>Time in staging</button></th><th scope="col" data-key="coupling"><button>Safe to merge?</button></th><th scope="col" data-key="api"><button>API map</button></th></tr></thead>
-<tbody id="rows"><tr><td colspan="7" class="empty">Loading declaration data…</td></tr></tbody></table></div>
+<th scope="col" data-key="path"><button>File</button></th><th scope="col" data-key="action"><button>Recommended action</button></th><th scope="col" data-key="field"><button>Field</button></th><th scope="col" data-key="author"><button>Authors</button></th><th scope="col" data-key="n"><button>Declarations</button></th><th scope="col" data-key="created"><button>Created</button></th><th scope="col" data-key="edited"><button>Last edited</button></th><th scope="col" data-key="age"><button>Staging</button></th><th scope="col" data-key="needs"><button>Prerequisites</button></th><th scope="col" data-key="used"><button>Dependants</button></th><th scope="col" data-key="coupling"><button>Coupling</button></th><th scope="col" data-key="map"><button>API maps</button></th></tr></thead>
+<tbody id="rows"><tr><td colspan="7" class="empty">Loading file data…</td></tr></tbody></table></div>
 <div class="pagination"><span id="page-caption"></span><label>Rows per page <select id="page-size"><option>25</option><option>50</option><option>100</option></select></label><div><button class="button secondary" id="previous" disabled>Previous</button> <span id="page-number">1</span> <button class="button secondary" id="next" disabled>Next</button></div></div>
 </section>
-<section class="notes"><h2>How to read the register</h2><div><p><b>Dependency signals.</b> Green means no direct Alpha coupling; yellow and red compare nonzero coupling against the median. References come from elaborated Lean types and values, including helper constants. None of these signals certify that a declaration can merge independently or has passed review.</p><p><b>Provenance.</b> Creation is the earliest observed matching declaration header in the current Alpha file's Git history, with author from that commit and staging duration from the first-parent branch history. Renames and duplicate names can limit certainty. Missing evidence stays unknown. The register refreshes every six hours.</p><p><b>API maps.</b> Explicit file-and-name references are inferred; a manually reviewed label takes precedence. Use the inspector to propose a persistent label in this dashboard repository.</p></div></section>
+<section class="notes"><h2>Reading the register</h2><p>Dates follow the current Alpha path on the mainline. Inactivity means no edits during the window and no net decline in transitive Alpha imports between its endpoints. Open PRs, API maps and review flags prompt review before considering removal. A deletion recommendation always requires human review.</p></section>
 </main>
 <footer class="wrap footer"><span>Independent Physlib contribution dashboard</span><a href="https://sudo-rr.github.io/Physlib-knowledge-graph/">Physlib City ↗</a><a href="https://physlib.io/">Physlib ↗</a><a href="https://github.com/Sudo-RR/Physlib-Upstreaming-Dashboard">GitHub ↗</a></footer>
-<dialog id="inspector" aria-labelledby="detail-title"><header class="drawer-head"><button class="button secondary" id="prior" hidden>← Previous result</button><span id="drawer-title">Declaration inspector</span><button id="close" class="button secondary" aria-label="Close inspector">Close ×</button></header><div id="detail"></div></dialog>
+<dialog id="inspector" aria-labelledby="detail-title"><header class="drawer-head"><button class="button secondary" id="prior" hidden>← Previous result</button><span id="drawer-title">Inspector</span><button id="close" class="button secondary" aria-label="Close inspector">Close ×</button></header><div id="detail"></div></dialog>
 </body></html>
