@@ -1,5 +1,5 @@
 import {navigation} from './navigation.js';
-import {impacts,graphRows,fileCount} from './waves.js';
+import {impacts,fileCount} from './waves.js';
 let wave=1,list=[],impact,overview=false,highlight=false;
 const files=n=>n+(n===1?' file':' files');
 const credit=u=>u.credits?.join(' · ')||'Uncredited';
@@ -121,12 +121,6 @@ function paint(){
      $('details-link').href='planner.html?target='+encodeURIComponent(units[selected].files[0]);
      $('trace').onclick=()=>selectTarget(units[selected].files[0]);
      const by=document.createElement('div');by.textContent='Contributors · '+credit(rows.get(selected));$('focus-card').append(by);
-   }
-   const scene=$('scene'),node=scene.querySelector('[data-node="'+selected+'"]');
-   if(node&&highlight&&!scene.dataset.zoom){
-     const a=node.getBoundingClientRect(),b=scene.getBoundingClientRect();
-     scene.scrollLeft+=a.left-b.left-(scene.clientWidth-a.width)/2;
-     scene.scrollTop+=a.top-b.top-(scene.clientHeight-a.height)/2;
    }
  }
 }
