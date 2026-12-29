@@ -50,7 +50,7 @@ The scope and candidate classification follow patterns from [leanprover-communit
 
 ## Alpha staging register
 
-The default page is a declaration register. Each successful refresh contains a separately
+The default page is a file register with on-demand declaration details. Creation and latest edits use first-parent Git history at each path. Inactivity compares transitive source imports at the two endpoints of the selected window. A review flag never deletes a file. Each successful refresh contains a separately
 generated `site/data/register.json`, built from the **same** Physlib checkout as
 the module snapshot. The extractor imports the compiled Lean environment and
 records direct type/value constant references, with module ownership determined

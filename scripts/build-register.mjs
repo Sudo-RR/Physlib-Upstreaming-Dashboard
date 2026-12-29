@@ -30,3 +30,8 @@ console.log('Roadmaps:',plan.units.length,'units,',plan.streams,'streams,',
   Math.round(performance.now()-start),'ms');
 fs.writeFileSync('site/data/roadmaps.json',JSON.stringify(plan));
 fs.writeFileSync('site/data/planner.json',JSON.stringify(planner(plan,register)));
+import {files,history} from './files.mjs';
+const index=files(plan,register,history(sourceDir,Date.parse(plan.generatedAt)));
+if(index.rows.some(r=>!r.created||!r.edited))console.warn('Incomplete path history');
+fs.writeFileSync('site/data/files.json',JSON.stringify(index));
+console.log('Indexed Alpha files',index.rows.length);

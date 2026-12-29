@@ -6,3 +6,6 @@ prs.json
 site/data/register.json
 site/data/roadmaps.json
 site/data/planner.json
+
+site/data/files.json
+site/data/details/
