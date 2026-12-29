@@ -2,7 +2,7 @@ import {navigation} from './navigation.js';
 import {selectRows,recommend} from './register-model.js';
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const repo='https://github.com/Sudo-RR/Physlib-Upstreaming-Dashboard';
+const repo='https://github.com/physlib-community/Physlib-Upstreaming-Dashboard';
 const upstream='https://github.com/leanprover-community/physlib';
 const fmt=n=>Number(n).toLocaleString('en-GB');
 const date=v=>v?new Date(v).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'Unknown';

@@ -1,8 +1,12 @@
 # Physlib Upstreaming Dashboard
 
-An independent, read-only, continuously updated [GitHub Pages](https://pages.github.com/) observatory for **PhyslibAlpha → Physlib Core**. Explore candidate modules, import blockers, proof placeholders, same-path overlaps, and related Physlib pull requests.
+[Open the Register](https://physlib-community.github.io/Physlib-Upstreaming-Dashboard/) · [Explore Roadmaps](https://physlib-community.github.io/Physlib-Upstreaming-Dashboard/roadmaps.html)
 
-The dashboard is inspired by [Mathlib's upstreaming-dashboard-action](https://github.com/leanprover-community/upstreaming-dashboard-action) and [Physlib City](https://github.com/Sudo-RR/Physlib-knowledge-graph). It does not use the existing Mathlib action unmodified because its PR queue and target namespace are hardcoded to Mathlib. This project implements an independent source scanner and revision-aware optional adapter for Physlib City's [graph snapshot contract](https://github.com/Sudo-RR/Physlib-knowledge-graph/blob/master/docs/graph-data-contract.md). **No Physlib City source code or art assets are copied.** The underlying project does not advertise a repository-wide licence for reuse; it is used as a reference and optionally as source data.
+Use the dashboard to plan how to move files from PhyslibAlpha into Physlib Core. It reads [Physlib](https://github.com/leanprover-community/physlib) and leaves the source repository unchanged.
+
+1. **Register** — Search by Lean file or declaration. Select a file to inspect its authors, time in staging, dependencies and dependants. Select a declaration for its direct references and API map.
+2. **Roadmaps** — Start with all waves visible. Select a wave to highlight it, or search for a target to see its prerequisites. The physics atlas shows connections between fields.
+3. **Planner** — Choose **Plan this for Upstreaming** from a file or roadmap to open the board. Use the return link to resume your previous view. Assignments, status and notes stay in the current browser on this site. They do not transfer from the old domain. GitHub export is disabled.
 
 ## Scope and semantics
 
@@ -18,17 +22,20 @@ The dashboard is advisory only and is not an official promotion, provenance, or 
 
 ## Run locally
 
-Requirements: Node.js 20+ and a local clone of [Physlib](https://github.com/leanprover-community/physlib).
+Use Node.js 20+, Python 3, Git and a full [Physlib](https://github.com/leanprover-community/physlib) clone with its Lean toolchain available through Elan. Run these commands from the dashboard repository with an absolute path to Physlib.
 
 ```bash
+export PHYSLIB_DIR=/path/to/physlib
 npm test
-PHYSLIB_DIR=/path/to/physlib npm run build
+(cd "$PHYSLIB_DIR" && lake build -KCI Physlib PhyslibAlpha)
+npm run build
+node scripts/build-register.mjs
 npm run serve
 ```
 
-The scanner builds an offline snapshot without a token, but reports PR information as **unavailable** (rather than saying no PRs). To include actual PR data, run `GITHUB_TOKEN=... node scripts/fetch-prs.mjs prs.json` and then `PRS_JSON=prs.json PHYSLIB_DIR=/path/to/physlib npm run build`. To use an existing Physlib City snapshot, pass `CITY_GRAPH_JSON=/path/to/graph.json` too. The City snapshot must match the exact Git SHA. The scheduled workflow does not currently fetch City data: its tracked repository lacks `site/data/graph.json`; the optional adapter can be enabled once a matching published snapshot is available.
+Open http://localhost:4173/ after generation. The snapshot alone is insufficient for the Register. The second build step generates the file index, declaration details, roadmaps and planner data.
 
-The static site is at `http://localhost:4173` and reads `site/data/snapshot.json`.
+The scanner builds an offline snapshot without a token, but reports PR information as **unavailable** (rather than saying no PRs). To include actual PR data, run `GITHUB_TOKEN=... node scripts/fetch-prs.mjs prs.json` and then `PRS_JSON=prs.json PHYSLIB_DIR=/path/to/physlib npm run build`. To use an existing Physlib City snapshot, pass `CITY_GRAPH_JSON=/path/to/graph.json` too. The City snapshot must match the exact Git SHA. The scheduled workflow does not fetch City data.
 
 ## Automated build and deployment
 
@@ -36,7 +43,7 @@ The static site is at `http://localhost:4173` and reads `site/data/snapshot.json
 
 **First-time Pages setup:** Repository **Settings → Pages → Build and deployment → Source: GitHub Actions**. Then run the *Build upstreaming dashboard* workflow. GitHub Pages publishing depends on repository settings; committing this workflow does not by itself verify that deployment is live.
 
-Expected address after successful deployment: `https://sudo-rr.github.io/Physlib-Upstreaming-Dashboard/`.
+See [workflow runs](https://github.com/physlib-community/Physlib-Upstreaming-Dashboard/actions) for refresh and deployment status.
 
 ## Data contract
 
@@ -46,11 +53,11 @@ The source scanner is not Lean's parser or elaborator and cannot establish corre
 
 ## Attribution
 
-The scope and candidate classification follow patterns from [leanprover-community/upstreaming-dashboard-action](https://github.com/leanprover-community/upstreaming-dashboard-action), with local adaptation for Physlib. Source identity and revision-aware import semantics follow ideas documented in [Physlib City](https://github.com/Sudo-RR/Physlib-knowledge-graph). No third-party source files are vendored.
+The scope and candidate classification follow patterns from [leanprover-community/upstreaming-dashboard-action](https://github.com/leanprover-community/upstreaming-dashboard-action), with local adaptation for Physlib. Source identity and revision-aware import semantics follow ideas documented in the [Physlib City graph contract](https://github.com/physlib-community/Physlib-City/blob/master/docs/graph-data-contract.md). No third-party source files are vendored.
 
 ## Alpha staging register
 
-The default page is a file register with on-demand declaration details. Creation and latest edits use first-parent Git history at each path. Inactivity compares transitive source imports at the two endpoints of the selected window. A review flag never deletes a file. Each successful refresh contains a separately
+The default page is a file register with on-demand declaration details. Creation and latest edits use first-parent Git history at each path. Inactivity requires no edits and no net decrease in transitive Alpha imports between the window endpoints. The default is 30 days, with 60, 90, 180 and 365+ day options. A review flag never deletes a file. Each successful refresh contains a separately
 generated `site/data/register.json`, built from the **same** Physlib checkout as
 the module snapshot. The extractor imports the compiled Lean environment and
 records direct type/value constant references, with module ownership determined
@@ -59,8 +66,8 @@ register displays named, non-internal declarations whose recorded source ranges
 match their explicit declaration header; hidden/generated Alpha constants can
 still contribute to the dependency inspector and coupling count.
 
-The unique union of direct Alpha outgoing and incoming references (excluding the
-declaration itself) is the coupling score. Green is zero; yellow is positive
+File coupling counts distinct directly linked Alpha files, including peers that must move together. At declaration level, the unique union of direct Alpha outgoing and incoming references (excluding the
+declaration itself) is the coupling score. Each level uses its own threshold. Green is zero; yellow is positive
 and at or below the median of positive scores; red is above that median.
 These are structural signals, not a determination that Core CI or review will pass.
 Proof placeholders and path overlap are separate module-level warning signals.
@@ -71,19 +78,14 @@ provenance; the first-parent commit date on the checked-out branch measures stag
 header may limit accuracy, and absent evidence remains unknown.
 API map inference requires an explicit exact declaration name and matching file
 in a Physlib API map. Manual labels take precedence and are stored in
-`config/api-maps.json` as an object mapping exact declaration IDs to labels.
+[`config/api-maps.json`](config/api-maps.json) as an object mapping exact declaration IDs to labels.
 From the inspector, propose a prefilled issue or edit the registry through
 GitHub. Maintainers merge registry changes via PR; the Pages workflow runs on
 registry modifications and every six hours. No upstream changes are required.
 
-To generate the declaration register locally, build PhyslibAlpha using the
-checkout's Lean toolchain and full Git history, generate the module snapshot
-as above, then run `PHYSLIB_DIR=/path/to/physlib node scripts/build-register.mjs`.
-A failed Lean extraction prevents a new deployment.
-
 ## Upstream Roadmaps
 
-Open [Roadmaps](https://sudo-rr.github.io/Physlib-Upstreaming-Dashboard/roadmaps.html) or follow a declaration from the register. Search by fully qualified declaration or Alpha file path. Field and API filters select goals. The planner retains prerequisites across field boundaries. Open [Planner](https://sudo-rr.github.io/Physlib-Upstreaming-Dashboard/planner.html) to filter goals by field and impact, or focus on one target. The board keeps earlier prerequisites and ranks tasks within each wave. Assignment, progress and notes live in browser storage keyed by Alpha path. They are private to that browser profile and do not change dependency readiness. CSV export includes these local edits. Source paths map to proposed Core destinations, subject to review.
+Field and API map filters select goals. The planner retains prerequisites across field boundaries. Within each wave you can rank tasks by impact, direct dependants, declaration count or age. This ranking is a suggestion. Follow dependency arrows and check overlapping PRs before merging. Proposed Core destinations require review.
 
 The six-hour register build emits data/roadmaps.json from the same Physlib revision. File imports and exported type and body references determine the edges. Iterative Kosaraju groups cycles, then Kahn scheduling assigns the earliest dependency wave. Weak components define separate workstreams. These graph passes take O(V + E) time and space. The browser sorts selected units by wave and computes downstream reach only on demand. Unlocks count global files with a single last prerequisite after earlier waves.
 
