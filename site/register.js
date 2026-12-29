@@ -36,7 +36,7 @@ const nav=navigation('register',()=>{
 });
 function apply(event){
  if(!data)return;
- for(const r of data.rows)r.action=recommend(r,Number(val("window"))||90);
+ for(const r of data.rows)r.action=recommend(r,Number(val("window"))||30);
  filtered=selectRows(data.rows,Object.fromEntries(controls.map(id=>[id,val(id)])),sort,direction);
  page=0;render();nav.record(event?.target?.tagName==="INPUT");
 }
@@ -86,7 +86,7 @@ async function show(id,restore=false){
  const file=entry.file||entry;
  const btn=(id,label)=>'<button class="result" data-id="'+esc(id)+'">'+esc(label)+'</button>';
  if(!entry.file){
-   const days=Number(val('window'))||90;
+   const days=Number(val('window'))||30;
    const links=xs=>xs.map(f=>btn('file:'+f,f)).join('<br>')||'None';
    const reach=key=>{
      const seen=new Set([file.path]);
