@@ -94,7 +94,7 @@ export function draw(plan,units,selected,overview,esc,pick){
      body+='<g role="button" tabindex="0" data-node="'+u.i+'" transform="translate('+x+' '+y+')" opacity="'+(plan.wave===null||active.has(u.i)||u.level===plan.wave?1:.42)+'"><title>'+esc(title(u)+' · '+by)+'</title><rect width="244" height="'+grid.nodeHeight+'"  rx="9" fill="'+(focus?'#173f76':u.level===plan.wave?'#e2edff':plan.wave!==null&&u.level>plan.wave?'#dbf8ee':'#fff')+'" stroke="'+(plan.wave!==null&&u.level>plan.wave?green:'#7d9dcc')+'"/><g fill="'+(focus?'white':'#16355b')+'"><text x="10" y="22" font-size="12" font-weight="600">'+esc(s.length>24?'…'+s.slice(-23):s)+'</text><text x="10" y="42" font-size="11">'+esc(label(u.fields[0]))+' · '+(u.blocked?'blocked':plan.wave===null?u.unlocks+' new':u.level>plan.wave?'later':u.level===plan.wave?u.unlocks+' new':'prior')+'</text>'+creditLines(by).map((line,k)=>'<text x="10" y="'+(61+k*16)+'" font-size="12" font-weight="500">'+esc(line)+'</text>').join('')+'</g></g>';
    }
  }
- if(!panel.dataset.zoom)panel.dataset.scale=overview?Math.min(1,panel.clientWidth/w):Math.min(1,panel.clientWidth/w,640/h);
+ if(!panel.dataset.zoom)panel.dataset.scale=overview?Math.min(1,panel.clientWidth/w):Math.min(1,panel.clientWidth/w,(parseFloat(getComputedStyle(panel).maxHeight)||640)/h);
  const scale=Number(panel.dataset.scale||1);
  panel.innerHTML=rows.length?'<svg viewBox="0 0 '+w+' '+h+'" width="'+w*scale+'" height="'+h*scale+'" fill="#16355b" aria-label="Upstream roadmap">'+body+'</svg>':'No remaining units in this selection.';
  const chosen=rows.find(u=>u.i===selected);
