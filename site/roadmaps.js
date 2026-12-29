@@ -110,7 +110,7 @@ function paint(){
  $('pages').innerHTML='';
  if(!overview){
    $('atlas-title').textContent=highlight?'Wave '+wave+' · '+files(fileCount(list)):'All waves · '+files(fileCount(graph));
-   $('legend').textContent='White · earlier prerequisites. Blue · chosen wave. Green · files unlocked next. Arrows show dependencies along these routes.';
+   document.getElementById('legend').textContent=highlight?'White · earlier waves. Blue · chosen wave. Green · later waves. Arrows show dependencies.':'Arrows point from prerequisites to the files that use them. Select a wave to highlight it.';
    if(highlight&&list.length>6){
      $('pages').innerHTML='<button id="prev">‹ Previous</button> '+(offset+1)+'–'+(offset+batch.length)+' of '+list.length+' <button id="next">Next ›</button>';
      $('prev').disabled=!offset;$('next').disabled=offset+6>=list.length;
@@ -154,7 +154,7 @@ async function start(){
  for(const id of ['minus','plus','fit'])$(id).onclick=()=>{
    const svg=scene.querySelector('svg');if(!svg)return;
    const old=Number(scene.dataset.scale||1);
-   const scale=id==='fit'?Math.min(1,scene.clientWidth/svg.viewBox.baseVal.width,640/svg.viewBox.baseVal.height):Math.min(3,Math.max(.05,old*(id==='plus'?1.25:.8)));
+   const scale=id==='fit'?Math.min(1,scene.clientWidth/svg.viewBox.baseVal.width,(parseFloat(getComputedStyle(scene).maxHeight)||640)/svg.viewBox.baseVal.height):Math.min(3,Math.max(.001,old*(id==='plus'?1.25:.8)));
    scene.dataset.scale=scale;scene.dataset.zoom="1";
    const x=scene.scrollLeft+scene.clientWidth/2,y=scene.scrollTop+scene.clientHeight/2;
    svg.setAttribute('width',svg.viewBox.baseVal.width*scale);
