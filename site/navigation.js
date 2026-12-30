@@ -16,7 +16,7 @@ export function navigation(key,read,restore){
  const base=new URL('.',location.href);
  const previous=document.referrer?new URL(document.referrer):null;
  if(!history.state&&previous&&previous.origin===base.origin&&
-    [base.pathname,base.pathname+'index.html',base.pathname+'planner.html',base.pathname+'roadmaps.html'].includes(previous.pathname)){
+    [base.pathname,base.pathname+'index.html',base.pathname+'lemmas.html',base.pathname+'planner.html',base.pathname+'roadmaps.html'].includes(previous.pathname)){
    history.replaceState({depth:1},'');
  }
  function update(){

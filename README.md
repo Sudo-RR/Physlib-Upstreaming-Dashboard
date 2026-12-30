@@ -122,3 +122,22 @@ Edit classification uses file-level first-parent blobs. Import, whitespace, copy
 These are observed file classifications, not accuracy estimates. The last row includes four creations. All recommendations are advisory.
 
 Run `PHYSLIB_DIR=/path/to/physlib node scripts/check-history.mjs --source-only` to reproduce the table and verify the two trace-lemma uses in #2552. PR CI additionally builds the parent and merge revisions, checks the native adoption event and compiles a temporary umbrella around the real FieldEquation imports. It also checks that dropping all providers fails. These two snapshots alone cannot establish a complete 30-day window.
+
+### Which lemmas can move independently?
+
+Open **Lemmas** to search by declaration, source file or a referenced Physlib name.
+The default list includes explicit Alpha lemmas and theorems whose elaborated
+statements reference Physlib and whose statements and proofs contain no direct
+Alpha references. Same-file helpers and generated constants count. Dependants
+do not block a move. The most reused candidates appear first.
+
+The additional filters separate Alpha dependencies in the statement from those
+confined to the proof. Unavailable proofs and direct uses of Lean's sorryAx
+cannot qualify. A statement with no direct Physlib reference and no Alpha
+dependencies is listed separately. Expand a row's references or select the
+lemma to inspect its declaration in the register.
+
+The build writes data/lemmas.json from the revision-pinned native extraction.
+This is a shortlist for review. A direct Physlib constant can be an instance
+or a theorem. Notation, tactics and other elaboration requirements can still
+require changes. Compile the lemma in the intended target module before moving it.

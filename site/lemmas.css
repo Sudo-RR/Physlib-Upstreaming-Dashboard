@@ -1,0 +1,14 @@
+.metric[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 3px var(--blue);background:#f3f8ff}
+.panel-head{align-items:end;flex-wrap:wrap}
+.panel-head label{flex:1;min-width:0;display:grid;gap:5px;font-weight:500}
+.panel-head input,.panel-head select,.panel button{background:white;border:1px solid var(--line);border-radius:6px;padding:9px 12px;color:var(--ink);min-width:0;font-weight:400}
+.panel button:disabled{opacity:.45;cursor:default}
+.pager{display:flex;align-items:center;gap:8px;padding:12px 22px;background:var(--paper);border-block:1px solid var(--line)}
+#count{margin-right:auto;color:var(--muted)}
+article{display:grid;grid-template-columns:1.2fr 1fr auto;gap:20px;padding:19px 23px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+article a:first-child,article details{font:13px/1.6 var(--mono)}
+article small{display:block;margin-top:6px;color:var(--muted)}
+article summary{cursor:pointer;color:var(--blue)}
+article strong{color:var(--navy);font-size:13px}
+article .candidate{color:var(--green)}
+@media(max-width:800px){article{grid-template-columns:1fr;gap:8px;padding:16px}.panel-head{flex-direction:column;align-items:stretch}.panel-head label{width:100%}.pager{padding:10px;flex-wrap:wrap}}

@@ -29,6 +29,7 @@ unsafe def main (args : List String) : IO UInt32 := do
     if alpha m then
       let found := declRangeExt.find? (level := .exported) env n <|> declRangeExt.find? (level := .server) env n
       let value := ci.value? (allowOpaque := true)
+      let proofRefs := value.map (·.getUsedConstants) |>.getD #[]
       let row := Json.mkObj [
         ("id", toJson n.toString), ("module", toJson m),
         ("line", toJson (found.map fun r => r.range.pos.line)),
@@ -36,7 +37,8 @@ unsafe def main (args : List String) : IO UInt32 := do
         ("internal", toJson (n.isInternal || n.toString.startsWith "_private.")),
         ("valueAvailable", toJson value.isSome),
         ("type", edges env ci.type.getUsedConstants),
-        ("value", edges env (value.map (·.getUsedConstants) |>.getD #[]))]
+        ("hasSorry", toJson (proofRefs.contains `sorryAx || ci.type.getUsedConstants.contains `sorryAx)),
+        ("value", edges env proofRefs)]
       handle.putStrLn row.compress
       count := count + 1
   handle.flush
