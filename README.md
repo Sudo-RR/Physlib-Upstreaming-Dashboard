@@ -57,7 +57,7 @@ The scope and candidate classification follow patterns from [leanprover-communit
 
 ## Alpha staging register
 
-The default page is a file register with on-demand declaration details. Creation and latest edits use first-parent Git history at each path. Inactivity requires no edits and no net decrease in transitive Alpha imports between the window endpoints. The default is 30 days, with 60, 90, 180 and 365+ day options. A review flag never deletes a file. Each successful refresh contains a separately
+The default page is a file register with on-demand declaration details. Creation and latest edits use first-parent Git history at each path. Inactivity requires complete evidence, no substantive edits, no new downstream declaration users and no net decrease in transitive Alpha imports between window endpoints. The default is 30 days, with 60, 90, 180 and 365+ day options. A review flag never deletes a file. Each successful refresh contains a separately
 generated `site/data/register.json`, built from the **same** Physlib checkout as
 the module snapshot. The extractor imports the compiled Lean environment and
 records direct type/value constant references, with module ownership determined
@@ -98,3 +98,25 @@ for n in 100000 500000 1000000; do
   node --max-old-space-size=4500 scripts/benchmark-roadmaps.mjs "$n"
 done
 ```
+
+### Dependency and activity evidence
+
+The snapshot preserves source imports. The file inspector compares the original and proposed transitive prerequisite counts. The scheduler, file coupling and inspector use the same proposed graph. Native type and proof references add deduplicated edges even across multiple imports. All direct mathematical imports stay. Only import-only modules without owned constants qualify as umbrellas. Syntax, tactics and notation commands disqualify a module. For an Alpha leaf, replace umbrella imports with used providers and check the whole proposal together using `lake env lean --stdin`. Keep the original on failure, timeout, ambiguous syntax, missing modules or possible downstream re-export. This checks elaboration, not semantic equivalence. No Physlib sources are edited.
+
+At Physlib 84738ad5 the source scan found 1,087 Alpha modules and no imported structural umbrellas. LocalFieldAlgebra/Invariants retained 191 transitive imports and LocalCovFieldAlgebra/MassWeight/Filtration retained 190. No removal needed compilation. The two-layer fixture in test/refine.test.mjs uses a simulated compiler and reduces four prerequisites to two on success only. Real Lean validation requires the Pages toolchain.
+
+The progress metric always compares transitive source imports at the two endpoints. An intervening decrease that reverses before the end does not count. Adoption compares adjacent first-parent Alpha revisions using declaration references grouped by provider and consumer file. Changing declaration names within a relationship adds no user. Git-detected moves carry relationships forward. Undetected moves can appear new. Core-only revisions are outside this sampling scheme. Every window needs a baseline and all intervening snapshots. Missing coverage blocks deletion review. New relationships are linked to the establishing commit, even if subsequently removed.
+
+Pages caches compact per-revision usage graphs under .source/usage. To fill gaps, dispatch the build with a positive backfill count, newest missing first, or run `node scripts/backfill.mjs 2` against a trusted full checkout with Lean installed. This builds historical code in a disposable worktree. Use small batches within runner limits. Cache eviction or incompatible historical toolchains leave explicit gaps. A normal refresh captures the current graph only.
+
+For reproducible extraction comparisons run `node scripts/benchmark-history.mjs old.jsonl new.jsonl` with native exports. It checks equality and times graph construction including module comparison, excluding Lean builds and file parsing. A synthetic two-snapshot test (20,000 constants each, 1,000 modules, 10 changed, Node 24) measured 112 ms full and 56 ms incremental in one run. This does not estimate Lean build time.
+
+Edit classification uses file-level first-parent blobs. Import, whitespace, copyright and linter-only changes are maintenance. Recognised API migrations require toolchain or manifest changes. Commit titles are retained for review. Neither title nor bulk size suppresses edits. Unknown changes count as development, including unfamiliar compatibility repairs. Formatting within strings and import-only changes that alter elaboration can be missed. Git moves may reset path age independently of substantive history.
+
+| Physlib PR | Maintenance including compatibility | Development or uncertain |
+| --- | ---: | ---: |
+| [2405](https://github.com/leanprover-community/physlib/pull/2405) | 55 | 72 |
+| [2120](https://github.com/leanprover-community/physlib/pull/2120) | 49 | 52 |
+| [2552](https://github.com/leanprover-community/physlib/pull/2552) | 0 | 5 |
+
+These are observed file classifications, not accuracy estimates. The last row includes four creations. All recommendations are advisory.

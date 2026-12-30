@@ -18,7 +18,10 @@ console.log('Validated register:',register.rows.length,'results;',register.const
 
 import {roadmap} from './roadmaps.mjs';
 const start=performance.now();
-const plan=roadmap(snapshot,register,rows);
+import {refine} from './refine.mjs';
+import {activity} from './activity.mjs';
+const {modules,evidence}=refine(snapshot,rows,sourceDir);
+const plan=roadmap({...snapshot,modules},register,rows);
 const authors=new Map();
 for(const r of register.rows){
   if(!authors.has(r.path))authors.set(r.path,new Set());
@@ -31,7 +34,9 @@ console.log('Roadmaps:',plan.units.length,'units,',plan.streams,'streams,',
 fs.writeFileSync('site/data/roadmaps.json',JSON.stringify(plan));
 fs.writeFileSync('site/data/planner.json',JSON.stringify(planner(plan,register)));
 import {files,history} from './files.mjs';
-const index=files(plan,register,history(sourceDir,Date.parse(plan.generatedAt)));
+const now=Date.parse(plan.generatedAt);
+const imports=history(sourceDir,now),signals=activity(sourceDir,now,rows);
+const index=files(plan,register,f=>({...imports(f),...signals(f),graph:evidence[f]}));
 if(index.rows.some(r=>!r.created||!r.edited))console.warn('Incomplete path history');
 fs.writeFileSync('site/data/files.json',JSON.stringify(index));
 console.log('Indexed Alpha files',index.rows.length);

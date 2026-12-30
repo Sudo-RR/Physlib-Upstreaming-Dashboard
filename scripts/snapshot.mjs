@@ -48,7 +48,7 @@ export function scanSource(text) {
     }
   }
   const sorryCount=[...cleaned.matchAll(/\b(?:sorry|admit)\b/g)].length;
-  return {imports:[...new Set(imports)],sorryCount,hasSorry:sorryCount>0};
+  return {umbrella:imports.length>0&&!cleaned.replace(/^\s*(?:module|(?:(?:public|private|meta)\s+)*import\s+[^\n]+)\s*$/gm,"").trim(),imports:[...new Set(imports)],sorryCount,hasSorry:sorryCount>0};
 }
 
 function mapPr(pr){

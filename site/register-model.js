@@ -18,8 +18,9 @@ export function selectRows(rows,f,sort='age',direction=-1){
  }).sort(compare);
 }
 export function recommend(r,days){
- if(r.blocked||r.idle==null||r.age==null)return 'Undetermined';
- if(r.idle>=days&&r.age>=days){
+ const adoption=r.adoption?.[days];
+ if(r.blocked||r.developmentIdle==null||r.age==null||!adoption?.complete)return 'Undetermined';
+ if(r.developmentIdle>=days&&r.age>=days&&!adoption.added.length){
    if(r.counts[0]==null||r.counts[days]==null)return 'Undetermined';
    if(r.counts[0]>=r.counts[days]){
      if(r.used||r.peers.length)return 'Resolve blocker';

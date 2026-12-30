@@ -87,6 +87,18 @@ async function show(id,restore=false){
  const btn=(id,label)=>'<button class="result" data-id="'+esc(id)+'">'+esc(label)+'</button>';
  if(!entry.file){
    const days=Number(val('window'))||30;
+   const a=file.adoption?.[days],g=file.graph;
+   const commit=event=>event?'<a href="'+upstream+'/commit/'+esc(event.sha)+'">'+date(event.time)+' · '+esc(event.sha.slice(0,8))+'</a>':'Unknown';
+   const activity='<h3>Development</h3><p>Last modified '+commit(file.edit)+' · '+esc(file.edit?.reason||'Unknown')+
+     '<br>Last substantive edit '+commit(file.substantive)+'</p><h3>Adoption</h3><p>'+
+     (a?.complete?new Set(a.added.map(x=>x.user)).size+' new downstream files':'Incomplete history · undetermined')+
+     (a?.added.map(x=>'<br>'+esc(x.user)+' · '+commit(x)).join('')||'')+'</p>'+
+     '<p>'+ (file.used||file.peers.length?'Other files depend on this result. Resolve dependencies before removal.':
+       file.needs?'No downstream blockers. This file still needs prerequisites.':'Isolated in the refined graph.')+
+     ' Deletion requires human review.</p>';
+   const comparison=g?'<h3>Roadmap comparison</h3><p>'+g.original+' original prerequisites → '+g.refined+
+     ' refined · import check '+esc(g.status)+'</p>'+g.edges.map(e=>'<p>'+esc(e.id)+' · '+esc(e.kind)+
+     (e.included?' retained':' removed after compilation')+esc(e.declarations.length?' · uses '+e.declarations.join(', '):'')+'</p>').join(''):'';
    const links=xs=>xs.map(f=>btn('file:'+f,f)).join('<br>')||'None';
    const reach=key=>{
      const seen=new Set([file.path]);
@@ -97,7 +109,7 @@ async function show(id,restore=false){
      return seen.size-1;
    };
    $('detail').innerHTML='<div class="breadcrumb">'+esc(field(file.field))+' · Wave '+file.wave+'</div><h2 id="detail-title">'+esc(file.path)+'</h2><p>'+esc(file.author)+'</p><a class="button" href="roadmaps.html?target='+encodeURIComponent(file.path)+'">Graph</a> <a class="button" href="planner.html?target='+encodeURIComponent(file.path)+'">Plan this for Upstreaming</a> <a href="'+esc(sourceLink(file))+'">Source ↗</a>'+
-    '<h3>'+esc(file.action)+'</h3><p>Created '+date(file.created)+' · Last edit '+date(file.edited)+' · '+(file.idle??'Unknown')+' days since edit</p><p>Transitive Alpha imports over '+days+' days · '+(file.counts[days]??'Unknown')+' → '+(file.counts[0]??'Unknown')+'</p><p>'+esc([...file.warnings,...file.prs.map(n=>'PR #'+n),file.map].filter(Boolean).join(' · '))+'</p>'+
+    '<h3>'+esc(file.action)+'</h3>'+activity+comparison+'<h3>Upstreaming progress</h3><p>Created '+date(file.created)+' · Last edit '+date(file.edited)+' · '+(file.idle??'Unknown')+' days since edit</p><p>Transitive Alpha imports over '+days+' days · '+(file.counts[days]??'Unknown')+' → '+(file.counts[0]??'Unknown')+'</p><p>'+esc([...file.warnings,...file.prs.map(n=>'PR #'+n),file.map].filter(Boolean).join(' · '))+'</p>'+
     '<h3>Prerequisites · '+file.needs+' direct / '+reach('deps')+' total</h3>'+links(file.deps)+'<h3>Dependants · '+file.used+' direct / '+reach('out')+' total</h3>'+links(file.out)+(file.peers.length?'<h3>Move together</h3>'+links(file.peers):'')+
     '<h3>Declarations · '+file.n+'</h3>'+file.declarations.map(d=>btn(d,d)).join('<br>');
    display();return;
