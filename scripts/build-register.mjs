@@ -14,6 +14,11 @@ execFileSync('lake',['env','lean','--run',path.resolve('scripts/extract-alpha.le
 const rows=fs.readFileSync(file,'utf8').trim().split('\n').map(line=>JSON.parse(line));
 const register=buildRegister({sourceDir,snapshot,native:{revision,rows},labels:JSON.parse(fs.readFileSync('config/api-maps.json','utf8'))});
 fs.writeFileSync('site/data/register.json',JSON.stringify(register));
+import {lemmaIndex} from './lemmas.mjs';
+const lemmas=lemmaIndex(register,sourceDir);
+if(!lemmas.rows.length)throw Error('No explicit lemmas found');
+fs.writeFileSync('site/data/lemmas.json',JSON.stringify(lemmas));
+console.log('Lemma candidates:',lemmas.rows.filter(r=>r.status==='candidate').length,'of',lemmas.rows.length);
 console.log('Validated register:',register.rows.length,'results;',register.constants,'Alpha constants; median',register.threshold);
 
 import {roadmap} from './roadmaps.mjs';

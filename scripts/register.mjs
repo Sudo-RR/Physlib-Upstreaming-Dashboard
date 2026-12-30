@@ -7,7 +7,12 @@ const prefix = 'PhyslibAlpha.';
 const sourcePath = m => m.replaceAll('.', '/') + '.lean';
 const unique = xs => [...new Map(xs.map(x => [x.id, x])).values()];
 const git = (dir,args) => execFileSync('git',['-C',dir,...args],{encoding:'utf8',maxBuffer:128*1024*1024});
-const header = /^\s*(?:@\[[^\]\n]*\]\s*)*(?:\s*(?:public|private|protected|noncomputable|unsafe|partial|local|scoped)\s+)*\s*(?:theorem|lemma|def|abbrev|opaque|axiom|structure|class|inductive|instance)\s+([^\s(:{]+)/u;
+const declarationHeader = kinds => new RegExp(String.raw`^\s*(?:@\[[^\]\n]*\]\s*)*(?:\s*(?:public|private|protected|noncomputable|unsafe|partial|local|scoped)\s+)*\s*(?:${kinds})\s+([^\s(:{]+)`,'u');
+const header=declarationHeader('theorem|lemma|def|abbrev|opaque|axiom|structure|class|inductive|instance');
+export const lemmaHeader=declarationHeader('theorem|lemma');
+export function explicitHeader(lines,row){
+ return lines.slice(row.line-1,Math.min(row.line+8,row.endLine??row.line+8)).find(line=>header.test(line));
+}
 export function median(values) {
   const sorted=values.filter(x=>x>0).sort((a,b)=>a-b);
   if(!sorted.length)return 0;
@@ -82,7 +87,7 @@ export function buildRegister({sourceDir,snapshot,native,labels,now=snapshot.gen
     const m=modules.get(c.module);
     if(!texts.has(m.path))texts.set(m.path,fs.readFileSync(path.join(sourceDir,m.path),'utf8').split('\n'));
     const lines=texts.get(m.path);
-    const declarationLine=lines.slice(c.line-1,Math.min(c.line+8,c.endLine??c.line+8)).find(line=>header.test(line));
+    const declarationLine=explicitHeader(lines,c);
     const name=declarationLine&&header.exec(declarationLine)?.[1];
     // A recorded source range can also refer to generated constants; only list a matching explicit header.
     if(!name||!(c.id===name||c.id.endsWith('.'+name)))continue;
@@ -94,7 +99,7 @@ export function buildRegister({sourceDir,snapshot,native,labels,now=snapshot.gen
     const refs=references.map(x=>({...x,path:sourcePath(x.module),kind:[c.type.some(y=>y.id===x.id)?'type':null,c.value.some(y=>y.id===x.id)?'value':null].filter(Boolean)}));
     const inferred=maps.get(m.path+'\0'+c.id);
     const apiMap=Object.hasOwn(labels,c.id)?{label:labels[c.id],source:'manual'}:inferred?{label:[...new Set(inferred)].join('; '),source:'inferred'}:null;
-    rows.push({id:c.id,module:c.module,path:m.path,line:c.line,field:m.area,provenance,age,apiMap,valueAvailable:c.valueAvailable,
+    rows.push({id:c.id,module:c.module,path:m.path,line:c.line,field:m.area,provenance,age,apiMap,hasSorry:c.hasSorry,valueAvailable:c.valueAvailable,
       alpha:refs.filter(x=>x.module.startsWith(prefix)),core:refs.filter(x=>x.module.startsWith('Physlib.')),dependants:[],warnings:m.blockers});
   }
   const byId=new Map(rows.map(r=>[r.id,r]));
