@@ -1,0 +1,13 @@
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:10px;padding:12px}
+#cards .ticket{border:1px solid var(--line);height:100%}
+#board{margin-top:16px;--end:max(0px,calc(100% - 330px))}
+#strip button[aria-pressed=true]{background:var(--navy);color:white}
+#content,.ticket,.ref,#query,#target{overflow-wrap:anywhere;word-break:break-word}
+#content{padding:20px}
+#content h2{font-size:22px}
+#suggestions .ref{padding:7px}
+#content .flag,.ticket .flag{color:#93470c}
+#scene{min-height:160px}
+#cards .more,.lane .more{margin:8px}
+#summary span{font-size:13px}
+@media(max-width:650px){.nav nav{flex-wrap:wrap}.bar .button{font-size:12px}}
