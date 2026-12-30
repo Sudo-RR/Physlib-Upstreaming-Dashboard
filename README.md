@@ -149,8 +149,9 @@ Open **Lemma roadmaps** or select **Roadmap** beside a lemma. The new pages use
 field and dependency classification, or search for an individual target. The
 planner includes prerequisites outside the filters. Links preserve the selected
 target, filters and ordering. Large selections start in the physics atlas.
-Above 350 groups a selected wave previews up to 60 tasks with prerequisite
-context, capped at 150 nodes. The task list and CSV retain the full selection.
+Select a wave to browse 12 tasks per page with up to 36 nodes including
+prerequisites. The planner and CSV retain the full selection. The atlas samples
+large fields proportionally and displays exact task totals.
 
 The build follows native Lean type and value references through Alpha constants,
 including same-file definitions, private helpers and generated constants.

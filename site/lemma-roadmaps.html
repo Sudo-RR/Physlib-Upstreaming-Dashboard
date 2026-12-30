@@ -31,7 +31,13 @@
 <section class="panel atlas"><div class="panel-head"><h2 id="atlas-title">Dependency waves</h2><div>
 <button id="all-waves">All waves</button> <button id="overview">Physics atlas</button>
 <button id="minus" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="plus" aria-label="Zoom in">+</button></div></div>
-<div id="strip"></div><div id="scene" tabindex="0"></div><div id="focus-card"></div><p id="legend"></p></section>
+<div id="strip"></div><form id="wave-pages" class="bar" hidden>
+<strong id="wave-range" aria-live="polite"></strong>
+<button type="button" id="wave-prev" class="button secondary">Previous</button>
+<label>Page <input id="wave-page" type="number" min="1" required></label>
+<span id="wave-total"></span><button class="button secondary">Go</button>
+<button type="button" id="wave-next" class="button secondary">Next</button></form>
+<div id="scene" tabindex="0"></div><div id="focus-card"></div><p id="legend"></p></section>
 <section class="panel heat"><div class="panel-head"><h2 id="heat-title">Unlocks by area</h2><small>One tile per task · select to inspect</small></div><div id="tiles"></div></section>
 <section class="panel"><div class="panel-head"><h2 id="order">Upstreaming order</h2></div><div id="cards"></div></section>
 <dialog id="task" aria-labelledby="title"><header class="drawer-head"><button id="previous" class="button secondary">← Previous task</button><button id="close" class="button secondary">Close ×</button></header><div id="content"></div></dialog>

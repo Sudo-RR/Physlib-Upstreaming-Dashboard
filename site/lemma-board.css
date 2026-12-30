@@ -11,3 +11,6 @@
 #cards .more,.lane .more{margin:8px}
 #summary span{font-size:13px}
 @media(max-width:650px){.nav nav{flex-wrap:wrap}.bar .button{font-size:12px}}
+#wave-pages[hidden]{display:none}
+#wave-page{width:6em;padding:7px;border:1px solid var(--line);border-radius:6px}
+#scene{overscroll-behavior:contain}

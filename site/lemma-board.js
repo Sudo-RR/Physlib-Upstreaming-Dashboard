@@ -1,4 +1,4 @@
-import {setup,scope,taskKey} from './lemma-plan.js';
+import {setup,scope,taskKey,wavePage} from './lemma-plan.js';
 import {draw,label} from './atlas.js';
 import {csvCell} from './plan.js';
 
@@ -7,6 +7,7 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const planner=!!$('board'),params=new URLSearchParams(location.search);
 const statuses=['To do','In progress','In review','On hold','Done'];
 const filters=['field','tier','rank'],trail=[],saved=new Map();
+let page=1;
 let units,index,revision,plan,rows,wave,overview,target=params.get('target')||'';
 const name=u=>u.files.join(' + ');
 const flag=u=>u.blocked?'Review required':u.members.some(n=>n.prs.length)?'PR overlap':'';
@@ -38,33 +39,39 @@ function fill(el,group,offset=0){
  }
 }
 function graph(){
- const large=rows.length>350;
- // Bound the SVG for broad selections, retaining incoming edges for context.
- let visible=rows;
- if(large&&!overview){
-   const chosen=plan.waves[wave-1].slice(0,60);
-   const ids=new Set(chosen.map(u=>u.i));
-   for(const u of chosen)for(const j of u.deps)if(ids.size<150)ids.add(j);
-   visible=rows.filter(u=>ids.has(u.i));
- }
- draw({rows:visible,wave:wave||null},units,undefined,overview,esc);
- if(large&&!overview)$('legend').textContent='Wave '+wave+' · showing '+visible.length+' nodes including prerequisite context. The list and export retain every task.';
- if(overview)$('legend').textContent='Each dot represents a declaration group. Green means dependency-ready. Select a field to filter goals.';
- $('order').textContent='Wave '+(wave||1)+' · '+(plan.waves[(wave||1)-1]?.length||0)+' tasks';
- $('cards').replaceChildren();
  const group=plan.waves[(wave||1)-1]||[];
- fill($('cards'),group);
+ const view=wavePage(group,page);
+ page=view.current;
+ const paged=wave>0&&!overview;
+ const visible=paged?rows.filter(u=>view.ids.has(u.i)):rows;
+ draw({rows:visible,wave:wave||null,lemma:true},units,undefined,overview,esc);
+ $('wave-pages').hidden=view.pages===1;
+ $('wave-range').textContent='Wave '+(wave||1)+' · '+(view.offset+1)+'–'+(view.offset+view.tasks.length)+' of '+group.length+' tasks';
+ $('wave-page').value=page;
+ $('wave-page').max=view.pages;
+ $('wave-total').textContent='of '+view.pages;
+ $('wave-prev').disabled=page===1;
+ $('wave-next').disabled=page===view.pages;
+ if(paged)$('legend').textContent='Wave '+wave+' · Scroll left for prerequisites. Select a task for all dependencies.'+
+   (view.omitted?' '+view.omitted+' prerequisite nodes omitted from this preview.':'');
+ if(overview)$('legend').textContent='Dots show the proportion of dependency-ready tasks in green. Field totals are exact. Select a field to filter goals.';
+ $('order').textContent='Wave '+(wave||1)+' · '+group.length+' tasks';
+ $('cards').replaceChildren();
+ fill($('cards'),view.tasks);
  const peak=Math.max(1,...group.map(u=>u.score));
- $('heat-title').textContent='Wave '+(wave||1)+' · Unlocks by area';
- $('tiles').innerHTML=Object.entries(Object.groupBy(group,u=>u.fields[0])).map(([field,items])=>
+ $('heat-title').textContent='Wave '+(wave||1)+' · Unlocks by area · page '+page;
+ $('tiles').innerHTML=Object.entries(view.tasks.reduce((areas,u)=>{
+   (areas[u.fields[0]]??=[]).push(u);
+   return areas;
+ },Object.create(null))).map(([field,items])=>
    '<div><b>'+esc(label(field))+' <small>'+items.length+'</small></b><div>'+items.map(u=>
      '<button data-task="'+u.i+'" title="'+esc(name(u))+'" aria-label="'+esc(name(u))+' · '+u.score+' unlocked" style="background:hsl(214 70% '+(96-56*u.score/peak)+'%);color:'+(u.score/peak>.6?'white':'#10274a')+'">'+u.score+'</button>').join('')+'</div></div>').join('');
 }
 function choose(k){
- wave=k;
+ wave=k;page=1;
  for(const b of $('strip').children)b.setAttribute('aria-pressed',String(Number(b.dataset.wave)===k));
  if(planner)$('board').children[k-1]?.scrollIntoView({block:'nearest',inline:'start'});
- else{overview=false;graph()}
+ else{overview=!k&&rows.length>350;graph()}
 }
 function render(){
  $('suggestions').replaceChildren();
@@ -82,7 +89,7 @@ function render(){
  const max=Math.max(1,...plan.waves.map(g=>g.length));
  $('strip').innerHTML=plan.waves.map((g,i)=>'<button data-wave="'+(i+1)+'"><strong>Wave '+(i+1)+'</strong><span>'+g.length+' tasks</span><i style="width:'+100*g.length/max+'%"></i></button>').join('');
  $('strip').scrollLeft=0;
- wave=0;overview=rows.length>350;
+ page=1;wave=0;overview=rows.length>350;
  if(!planner){graph();return}
  $('board').replaceChildren();
  for(const [i,g] of plan.waves.entries()){
@@ -175,9 +182,19 @@ async function start(){
  });
  if(!planner){
    const scene=$('scene');
+   let resize;
+   window.addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(graph,120)});
    scene.onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.matches('[data-area],[data-node]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
    $('overview').onclick=()=>{overview=true;graph()};
-   $('all-waves').onclick=()=>{if(rows.length>350){overview=true;wave=0;graph()}else choose(0)};
+   $('all-waves').onclick=()=>choose(0);
+   function browse(next){
+     page=next;overview=false;wave=wave||1;
+     for(const b of $('strip').children)b.setAttribute('aria-pressed',String(Number(b.dataset.wave)===wave));
+     graph();
+   }
+   $('wave-pages').onsubmit=e=>{e.preventDefault();browse(Number($('wave-page').value))};
+   $('wave-prev').onclick=()=>browse(page-1);
+   $('wave-next').onclick=()=>browse(page+1);
    for(const [id,factor] of [['plus',1.4],['minus',1/1.4],['fit',0]])$(id).onclick=()=>{
      if(!factor)delete scene.dataset.zoom;
      else{
