@@ -15,7 +15,9 @@ function result(row,revision){
  link.href='./?result='+encodeURIComponent(row.id);
  const source=element('a','Source ↗');
  source.href='https://github.com/leanprover-community/physlib/blob/'+revision+'/'+row.path.split('/').map(encodeURIComponent).join('/')+'#L'+row.line;
- title.append(link,element('small',row.path+' · L'+row.line),source);
+ const roadmap=element('a','Roadmap →');
+ roadmap.href='lemma-roadmaps.html?target='+encodeURIComponent(row.id);
+ title.append(link,element('small',row.path+' · L'+row.line),source,' · ',roadmap);
  for(const [key,label] of [['core','Physlib in statement'],['statement','Alpha in statement'],['proof','Alpha in proof']]){
    const ids=row[key];
    if(!ids.length)continue;

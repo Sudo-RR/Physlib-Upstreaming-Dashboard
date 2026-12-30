@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f7f9">
+<title>Lemma planner · Physlib Upstreaming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=STIX+Two+Text:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="register.css">
+<script type="module" src="lemma-board.js"></script>
+<link rel="stylesheet" href="roadmaps.css"><link rel="stylesheet" href="planner.css"><link rel="stylesheet" href="lemma-board.css"></head>
+<body>
+<header class="top"><div class="wrap nav"><a class="brand" href="./">Phys<span>lib</span> <small>Upstreaming</small></a><nav aria-label="Dashboard"><button id="return" hidden>← Back</button><a href="./">Register</a><a href="lemmas.html">Lemmas</a><a href="roadmaps.html">Roadmaps</a><a class="active" aria-current="page" href="lemma-roadmaps.html">Lemma roadmaps</a></nav></div></header>
+<main class="wrap">
+<section class="intro"><div class="breadcrumb">PhyslibAlpha → Physlib Core</div><h1>Lemma planner</h1>
+<p>Plan a lemma and its prerequisites, including definitions and same-file helpers. Each wave depends only on earlier waves.</p>
+<div id="source" class="source" role="status">Loading declaration dependencies…</div></section>
+<section class="panel">
+<form id="filters" class="filters">
+<label>Field<select id="field"><option value="">All fields</option></select></label>
+<label>Goals<select id="tier"><option value="">All lemmas</option><option value="candidate">Core candidates</option><option value="proof">Proof needs Alpha</option><option value="statement">Statement needs Alpha</option><option value="other">No core reference</option><option value="unknown">Check proof</option></select></label>
+<label>Rank within waves<select id="rank"><option value="impact">Most unlocks</option><option value="reach">Direct dependants</option><option value="age">Oldest first</option><option value="small">Smallest group</option></select></label>
+<label>Find a lemma or helper<input type="search" autocomplete="off" id="query" placeholder="Name or source path"></label>
+<button type="reset" class="button secondary">Reset</button></form>
+<div id="suggestions"></div><div id="target"></div><div id="summary"></div>
+<div class="bar"><strong id="counts" aria-live="polite"></strong><a id="switch" class="button"></a>
+<button id="export" class="button secondary">Export CSV</button></div></section>
+<p class="hint">Review flags propagate to dependent tasks. Check generated helpers, shared files, PRs and destination compilation before merging. Unlock counts include other fields.</p>
+<div id="strip"></div><div id="board" tabindex="0" aria-label="Tasks by wave"></div>
+<p class="hint">Select a task to assign it or add notes. Changes stay in this browser and do not change the dependency order.</p>
+<dialog id="task" aria-labelledby="title"><header class="drawer-head"><button id="previous" class="button secondary">← Previous task</button><button id="close" class="button secondary">Close ×</button></header><div id="content"></div></dialog>
+</main></body></html>

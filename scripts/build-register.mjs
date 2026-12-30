@@ -18,6 +18,8 @@ import {lemmaIndex} from './lemmas.mjs';
 const lemmas=lemmaIndex(register,sourceDir);
 if(!lemmas.rows.length)throw Error('No explicit lemmas found');
 fs.writeFileSync('site/data/lemmas.json',JSON.stringify(lemmas));
+import {lemmaRoadmaps} from './lemma-roadmaps.mjs';
+fs.writeFileSync('site/data/lemma-roadmaps.json',JSON.stringify(lemmaRoadmaps(snapshot,register,lemmas,rows)));
 console.log('Lemma candidates:',lemmas.rows.filter(r=>r.status==='candidate').length,'of',lemmas.rows.length);
 console.log('Validated register:',register.rows.length,'results;',register.constants,'Alpha constants; median',register.threshold);
 

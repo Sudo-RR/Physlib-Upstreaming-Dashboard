@@ -141,3 +141,27 @@ The build writes data/lemmas.json from the revision-pinned native extraction.
 This is a shortlist for review. A direct Physlib constant can be an instance
 or a theorem. Notation, tactics and other elaboration requirements can still
 require changes. Compile the lemma in the intended target module before moving it.
+
+### Lemma roadmaps and planner
+
+Open **Lemma roadmaps** or select **Roadmap** beside a lemma. The new pages use
+`data/lemma-roadmaps.json` independently of the file graph. Filter lemma goals by
+field and dependency classification, or search for an individual target. The
+planner includes prerequisites outside the filters. Links preserve the selected
+target, filters and ordering. Large selections start in the physics atlas.
+Above 350 groups a selected wave previews up to 60 tasks with prerequisite
+context, capped at 150 nodes. The task list and CSV retain the full selection.
+
+The build follows native Lean type and value references through Alpha constants,
+including same-file definitions, private helpers and generated constants.
+Cycles become joint tasks. A task's wave is one greater than its last prerequisite's
+wave, or one for an independent task. Inspect a task to distinguish statement
+dependencies from proof or definition dependencies. Missing or unregistered
+constants, direct placeholders and unavailable lemma proofs trigger review
+flags that propagate to dependants. Generated constants may move automatically
+with their parent declarations. Inspect them before assigning work.
+
+These plans preserve the current proof. They do not certify destination
+compilation, detect every elaboration dependency or optimise proof rewrites.
+Assignments, notes and status are local to this browser under a separate
+`physlib-lemma:` key. Export the complete selection as CSV to share it.
