@@ -20,3 +20,11 @@ test('multi-author credits remain complete and expand node spacing',()=>{
  assert.ok(nodeHeight>74);
  assert.ok(pos.get(2).y-pos.get(1).y>nodeHeight);
 });
+test('nonconsecutive preview columns retain real wave labels and finite geometry',()=>{
+ const sparse=rows.map((r,i)=>({...r,level:[2,30,49][i]}));
+ const grid=layout(sparse);
+ assert.deepEqual(grid.levels,[2,30,49]);
+ assert.deepEqual(grid.counts,[1,1,1]);
+ assert(Number.isFinite(grid.height));
+ assert.equal(grid.width,1040);
+});

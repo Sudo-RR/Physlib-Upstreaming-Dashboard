@@ -37,3 +37,12 @@ test('mutual groups share an isolated storage key and placeholder flags propagat
  assert.equal(taskKey(index.get('A')),taskKey({files:['B','A']}));
  assert(!taskKey(index.get('A')).startsWith('physlib-plan:'));
 });
+import {wavePage} from '../site/lemma-plan.js';
+test('wave previews include every task once, limit context and count shared omissions once',()=>{
+ const group=Array.from({length:121},(_,i)=>({i:i+100,deps:Array.from({length:50},(_,j)=>j)}));
+ const first=wavePage(group,0);
+ assert.equal(first.ids.size,36);
+ assert.equal(first.omitted,26);
+ assert.equal(wavePage(group,999).current,11);
+ assert.deepEqual(Array.from({length:first.pages},(_,i)=>wavePage(group,i+1).tasks).flat(),group);
+});

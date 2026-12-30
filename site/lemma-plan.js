@@ -21,3 +21,16 @@ export function scope(units,{field,tier,target,rank}){
  return schedulePlan(units,{target,allowed,order:rank});
 }
 export const taskKey=u=>'physlib-lemma:'+JSON.stringify([...u.files].sort());
+
+// Page goals first. Shared prerequisites consume context slots only once.
+export function wavePage(group,page,size=12,limit=36){
+ const pages=Math.max(1,Math.ceil(group.length/size));
+ const current=Math.min(pages,Math.max(1,Math.trunc(page)||1));
+ const offset=(current-1)*size;
+ const tasks=group.slice(offset,offset+size);
+ const context=new Set();
+ for(const task of tasks)for(const id of task.deps)context.add(id);
+ const ids=new Set(tasks.map(t=>t.i));
+ for(const id of context)if(ids.size<limit)ids.add(id);
+ return {ids,tasks,pages,current,offset,omitted:context.size+tasks.length-ids.size};
+}
