@@ -37,3 +37,10 @@ test('each signal independently protects a file, missing evidence fails closed',
  assert.equal(recommend({...r,adoption:{}},30),'Undetermined');
  assert.equal(recommend({...r,used:2},30),'Resolve blocker');
 });
+test('API changes require bump evidence and preserve mixed mathematical changes',()=>{
+ const old="lemma test := div_left_inj' h";
+ const next='lemma test := div_left_inj₀ h';
+ assert.equal(classifyEdit(old,next,true),'compatibility');
+ assert.equal(classifyEdit(old,next,false),'development or uncertain');
+ assert.equal(classifyEdit(old,next+'\nlemma new_result : True := trivial',true),'development or uncertain');
+});

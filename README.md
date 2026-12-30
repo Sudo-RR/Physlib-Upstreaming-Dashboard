@@ -115,8 +115,10 @@ Edit classification uses file-level first-parent blobs. Import, whitespace, copy
 
 | Physlib PR | Maintenance including compatibility | Development or uncertain |
 | --- | ---: | ---: |
-| [2405](https://github.com/leanprover-community/physlib/pull/2405) | 55 | 72 |
-| [2120](https://github.com/leanprover-community/physlib/pull/2120) | 49 | 52 |
+| [2405](https://github.com/leanprover-community/physlib/pull/2405) | 74 | 53 |
+| [2120](https://github.com/leanprover-community/physlib/pull/2120) | 65 | 36 |
 | [2552](https://github.com/leanprover-community/physlib/pull/2552) | 0 | 5 |
 
 These are observed file classifications, not accuracy estimates. The last row includes four creations. All recommendations are advisory.
+
+Run `PHYSLIB_DIR=/path/to/physlib node scripts/check-history.mjs --source-only` to reproduce the table and verify the two trace-lemma uses in #2552. PR CI additionally builds the parent and merge revisions, checks the native adoption event and compiles a temporary umbrella around the real FieldEquation imports. It also checks that dropping all providers fails. These two snapshots alone cannot establish a complete 30-day window.
