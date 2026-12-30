@@ -1,6 +1,11 @@
 name: Build upstreaming dashboard
 on:
   workflow_dispatch:
+    inputs:
+      backfill:
+        description: Number of missing historical Alpha revisions to build
+        type: number
+        default: 0
   schedule:
     - cron: '17 */6 * * *'
   push:
@@ -67,6 +72,17 @@ jobs:
           lake cache get --scope="$scope/alpha" || echo "Alpha cache unavailable"
           unset LAKE_CONFIG
           lake build -KCI Physlib PhyslibAlpha
+      - uses: actions/cache@v4
+        with:
+          path: .source/usage
+          key: alpha-usage-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: alpha-usage-v1-
+      - name: Fill historical declaration cache
+        if: github.event_name == 'workflow_dispatch' && inputs.backfill > 0
+        continue-on-error: true
+        env:
+          COUNT: ${{ inputs.backfill }}
+        run: node scripts/backfill.mjs "$COUNT"
       - name: Extract and validate declaration register
         env:
           PHYSLIB_DIR: .source/physlib

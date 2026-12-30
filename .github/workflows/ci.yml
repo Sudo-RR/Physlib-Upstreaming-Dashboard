@@ -61,8 +61,13 @@ jobs:
         env:
           PHYSLIB_DIR: .source/physlib
         run: node scripts/build-register.mjs
+      - name: Validate historical adoption and Lean import refinement
+        run: node scripts/check-history.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: alpha-register-validation
-          path: site/data/register.json
+          path: |
+            site/data/register.json
+            .source/usage/*.json
+          include-hidden-files: true
           retention-days: 3

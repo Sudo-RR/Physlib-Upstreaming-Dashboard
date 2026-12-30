@@ -13,7 +13,7 @@ test('historical import closure and recommendations',()=>{
  git('add','.');git('-c','user.name=test','-c','user.email=test@example.org','commit','-qm','init');
  const r=history(cwd,Date.parse('2026-01-01'))('PhyslibAlpha/B.lean');
  assert.equal(r.counts[90],1);
- const f={...r,peers:[],prs:[],warnings:[],needs:1};
+ const f={...r,developmentIdle:r.idle,adoption:{90:{complete:true,added:[]}},peers:[],prs:[],warnings:[],needs:1};
  assert.equal(recommend(f,90),'Review for deletion');
  assert.equal(recommend({...f,used:1},90),'Resolve blocker');
  assert.equal(recommend({...f,counts:{0:0,90:1}},90),'Continue development');
